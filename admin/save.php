@@ -40,6 +40,40 @@ $out['hero'] = $payload['hero'];
 $out['photos'] = array_values($payload['photos']);
 $out['categories'] = $categories;
 if (is_array($payload['brand'] ?? null)) $out['brand'] = array_merge(is_array($out['brand'] ?? null) ? $out['brand'] : [], $payload['brand']);
+if (is_array($payload['about'] ?? null)) $out['about'] = array_merge(is_array($out['about'] ?? null) ? $out['about'] : [], $payload['about']);
+if (isset($payload['instagram'])) {
+    if (!is_array($payload['instagram']) || count($payload['instagram']) !== 6) {
+        http_response_code(400);
+        echo json_encode(['error' => 'The homepage Instagram gallery needs six items.']);
+        exit;
+    }
+    $instagram = [];
+    foreach ($payload['instagram'] as $item) {
+        if (!is_array($item)) continue;
+        $image = trim((string)($item['image'] ?? ''));
+        $caption = trim((string)($item['caption'] ?? ''));
+        $url = trim((string)($item['url'] ?? ''));
+        $parts = $url !== '' ? parse_url($url) : false;
+        $host = is_array($parts) ? strtolower((string)($parts['host'] ?? '')) : '';
+        if ($image === '' || strlen($caption) > 160 || $parts === false || !isset($parts['scheme']) || strtolower($parts['scheme']) !== 'https' || !($host === 'instagram.com' || substr($host, -14) === '.instagram.com')) continue;
+        if (!preg_match('~^(?:https?://|/api/photo\.php\?name=)[^\s<>"\']+$~i', $image)) continue;
+        $instagram[] = ['image' => $image, 'caption' => $caption, 'url' => $url];
+    }
+    if (count($instagram) !== 6) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Each Instagram tile needs an image and a valid Instagram post link.']);
+        exit;
+    }
+    $out['instagram'] = $instagram;
+}
+if (isset($payload['testimonials'])) {
+    if (!is_array($payload['testimonials']) || count($payload['testimonials']) < 1 || count($payload['testimonials']) > 20) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Keep between 1 and 20 testimonials.']);
+        exit;
+    }
+    $out['testimonials'] = array_values(array_filter($payload['testimonials'], 'is_array'));
+}
 if (isset($payload['products'])) {
     if (!is_array($payload['products']) || count($payload['products']) > 200) {
         http_response_code(400);

@@ -77,6 +77,7 @@ function studio_public_image_url($value) {
 
 function studio_public_site_data($data) {
     if (isset($data['hero']['image'])) $data['hero']['image'] = studio_public_image_url($data['hero']['image']);
+    if (isset($data['about']['portrait'])) $data['about']['portrait'] = studio_public_image_url($data['about']['portrait']);
     foreach (['photos', 'instagram'] as $list) {
         if (!isset($data[$list]) || !is_array($data[$list])) continue;
         foreach ($data[$list] as &$item) {
