@@ -180,7 +180,7 @@
   </header>
 
   <section id="top" class="relative min-h-[92vh] sm:min-h-[96vh] w-full flex items-center justify-center text-center overflow-hidden bg-[#0F0F0F]">
-    <img id="heroImageEl" src="DATA/PHOTOGRAPHS/_DSC5792.jpg" onerror="this.src='https://placehold.co/1920x1080/141414/C8A97E?text=Light,+Heritage+%26+Stillness'" alt="Signature fine-art photograph" class="absolute inset-0 w-full h-full object-cover object-center hero-ken-burns" />
+    <img id="heroImageEl" src="DATA/PHOTOGRAPHS/_DSC5792-hero.jpg" onerror="this.src='https://placehold.co/1920x1080/141414/C8A97E?text=Light,+Heritage+%26+Stillness'" alt="Signature fine-art photograph" class="absolute inset-0 w-full h-full object-cover object-center hero-ken-burns" />
     <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-[#0F0F0F]/95 pointer-events-none"></div>
 
     <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-24 pb-16">
@@ -445,7 +445,7 @@
         stat3Value: 'Global', stat3Label: 'Insured Shipping'
       },
       hero: {
-        image: 'DATA/PHOTOGRAPHS/_DSC5792.jpg',
+        image: 'DATA/PHOTOGRAPHS/_DSC5792-hero.jpg',
         tagline: 'Chennai • Western Ghats • South India',
         headline: 'Light, Heritage & Stillness.',
         subtitle: 'Fine-art archival prints & visual stories crafted with quiet patience and timeless light.'
@@ -516,7 +516,7 @@
 
     async function loadFromSharedDB() {
       try {
-        const res = await fetch('/api/site', { cache: 'no-store' });
+        const res = await fetch('api/site.php', { cache: 'no-store' });
         if (res.ok) {
           const d = await res.json();
           if (d && !d.empty) {
