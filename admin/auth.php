@@ -9,11 +9,25 @@ if (!defined('STUDIO_ADMIN_PASSWORD')) {
 }
 
 $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-$studioSessionStarted = true;
-if (session_status() !== PHP_SESSION_ACTIVE) {
+$studioSessionStarted = session_status() === PHP_SESSION_ACTIVE;
+if (!$studioSessionStarted) {
+    $studioSessionPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.studio-sessions';
+    if (!is_dir($studioSessionPath)) {
+        @mkdir($studioSessionPath, 0700, true);
+    }
+    if (!is_dir($studioSessionPath) || !is_writable($studioSessionPath)) {
+        $studioHost = preg_replace('/[^a-z0-9.-]/i', '-', (string)($_SERVER['HTTP_HOST'] ?? 'site'));
+        $studioSessionPath = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'rajesh-studio-' . substr(hash('sha256', $studioHost), 0, 16);
+        if (!is_dir($studioSessionPath)) {
+            @mkdir($studioSessionPath, 0700, true);
+        }
+    }
     session_name('RAJESH_STUDIO_SESSION');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
-    $studioSessionStarted = session_start();
+    if (is_dir($studioSessionPath) && is_writable($studioSessionPath)) {
+        session_save_path($studioSessionPath);
+    }
+    $studioSessionStarted = @session_start();
 }
 
 function studio_admin_logged_in() {
