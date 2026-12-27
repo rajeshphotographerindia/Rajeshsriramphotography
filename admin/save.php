@@ -41,6 +41,23 @@ $out['photos'] = array_values($payload['photos']);
 $out['categories'] = $categories;
 if (is_array($payload['brand'] ?? null)) $out['brand'] = array_merge(is_array($out['brand'] ?? null) ? $out['brand'] : [], $payload['brand']);
 if (is_array($payload['about'] ?? null)) $out['about'] = array_merge(is_array($out['about'] ?? null) ? $out['about'] : [], $payload['about']);
+if (isset($payload['visibility'])) {
+    if (!is_array($payload['visibility'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Visibility settings are invalid.']);
+        exit;
+    }
+    $currentVisibility = is_array($out['visibility'] ?? null) ? $out['visibility'] : [];
+    $pages = is_array($currentVisibility['pages'] ?? null) ? $currentVisibility['pages'] : [];
+    $sections = is_array($currentVisibility['sections'] ?? null) ? $currentVisibility['sections'] : [];
+    foreach (['home', 'photoShop', 'digitalProducts'] as $key) {
+        if (isset($payload['visibility']['pages'][$key])) $pages[$key] = (bool)$payload['visibility']['pages'][$key];
+    }
+    foreach (['hero', 'intro', 'collections', 'portfolio', 'reviews', 'instagram', 'about', 'footer'] as $key) {
+        if (isset($payload['visibility']['sections'][$key])) $sections[$key] = (bool)$payload['visibility']['sections'][$key];
+    }
+    $out['visibility'] = ['pages' => $pages, 'sections' => $sections];
+}
 if (isset($payload['instagram'])) {
     if (!is_array($payload['instagram']) || count($payload['instagram']) !== 6) {
         http_response_code(400);

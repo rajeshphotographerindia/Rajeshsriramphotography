@@ -134,8 +134,8 @@
     ::-webkit-scrollbar-track { background: var(--bg-primary); }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
   </style>
-</head>
-<body class="antialiased selection:bg-[#C8A97E]/30">
+<style>.home-disabled #siteDisabledNotice{display:grid!important}.home-disabled > :not(#siteDisabledNotice){display:none!important}</style></head>
+<body class="antialiased selection:bg-[#C8A97E]/30"><div id="siteDisabledNotice" hidden style="min-height:100vh;place-items:center;padding:24px;text-align:center;background:#101010;color:#f5f3ed;font:18px system-ui">This page is currently unavailable. Please check back soon.</div>
 
   <header class="fixed top-0 inset-x-0 z-40 nav-glass border-b border-subtle">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
@@ -209,7 +209,7 @@
     </div>
   </div>
 
-  <section class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-primary">
+  <section id="intro" class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-primary">
     <div class="max-w-3xl mx-auto text-center space-y-5 reveal-on-scroll">
       <p class="text-xs uppercase tracking-[0.26em] text-accent">The Philosophy</p>
       <h2 class="font-serif text-3xl sm:text-5xl font-normal text-primary leading-tight">We Photograph Quiet Light.<br class="hidden sm:block" /> That&rsquo;s What We Do.</h2>
@@ -426,6 +426,7 @@
         subtitle: 'Fine-art archival prints & visual stories crafted with quiet patience and timeless light.'
       },
       categories: ['Street & Heritage', 'Landscapes', 'Architecture'],
+      visibility: { pages: { home: true, photoShop: true, digitalProducts: true }, sections: { hero: true, intro: true, collections: true, portfolio: true, reviews: true, instagram: true, about: true, footer: true } },
       photos: [
         { id: 'p1', title: 'Dawn at Mylapore Tank', location: 'Mylapore, Chennai', category: 'Street & Heritage', baseINR: 2400, baseUSD: 35, digitalINR: 900, digitalUSD: 14, image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '35mm f/1.8', settings: 'f/4 • 1/500s • ISO 160', description: 'First golden light breaking across the quiet temple tank steps before the morning rush.', sellPrint: true, sellDigital: true, showPortfolio: true },
         { id: 'p2', title: 'Mist Over the Western Ghats', location: 'Valparai, Tamil Nadu', category: 'Landscapes', baseINR: 2800, baseUSD: 40, digitalINR: 1100, digitalUSD: 16, image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '70-200mm f/2.8', settings: 'f/8 • 1/125s • ISO 100', description: 'Monsoon clouds drifting slowly across layered ridges at sunrise.', sellPrint: true, sellDigital: true, showPortfolio: true },
@@ -499,6 +500,7 @@
             if (d.brand) state.site.brand = { ...DEFAULT_SITE_DATA.brand, ...d.brand };
             if (d.about) state.site.about = { ...DEFAULT_SITE_DATA.about, ...d.about };
             if (d.hero) state.site.hero = { ...DEFAULT_SITE_DATA.hero, ...d.hero };
+            if (d.visibility) state.site.visibility = { ...DEFAULT_SITE_DATA.visibility, ...d.visibility, pages: { ...DEFAULT_SITE_DATA.visibility.pages, ...(d.visibility.pages || {}) }, sections: { ...DEFAULT_SITE_DATA.visibility.sections, ...(d.visibility.sections || {}) } };
             if (Array.isArray(d.photos)) state.site.photos = d.photos;
             if (Array.isArray(d.categories) && d.categories.length) state.site.categories = d.categories;
             else if (Array.isArray(d.photos)) state.site.categories = [...new Set([...state.site.categories, ...d.photos.map((p) => p.category).filter(Boolean)])];
@@ -668,7 +670,19 @@
       `).join('');
     }
 
-    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); }
+    function applyVisibility() {
+      const v = state.site.visibility || DEFAULT_SITE_DATA.visibility;
+      const pages = v.pages || {}, sections = v.sections || {};
+      document.body.classList.toggle('home-disabled', pages.home === false);
+      document.getElementById('siteDisabledNotice').hidden = pages.home !== false;
+      const sectionIds = { hero:'top', intro:'intro', collections:'collections', portfolio:'portfolio', reviews:'reviews', instagram:'instagram', about:'about' };
+      Object.entries(sectionIds).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.style.display=sections[key]===false?'none':'';document.querySelectorAll('a[href="#'+id+'"]').forEach(link=>link.style.display=sections[key]===false?'none':'')});
+      const footer=document.querySelector('body > footer');if(footer)footer.style.display=sections.footer===false?'none':'';
+      document.querySelectorAll('a[href^="shop.html"]').forEach(el=>el.style.display=pages.photoShop===false?'none':'');
+      document.querySelectorAll('a[href^="digital-products.html"]').forEach(el=>el.style.display=pages.digitalProducts===false?'none':'');
+      const lightboxBuy=document.getElementById('lightboxBuyBtn');if(lightboxBuy)lightboxBuy.style.display=pages.photoShop===false?'none':'';
+    }
+    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); applyVisibility(); }
 
     function openLightbox(index) {
       const items = getLightboxItems(); if (!items.length) return;
