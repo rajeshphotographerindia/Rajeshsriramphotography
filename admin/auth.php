@@ -1,11 +1,19 @@
 <?php
-// Set this to a long, unique password before uploading the panel.
-const STUDIO_ADMIN_PASSWORD = '';
+// The password lives in config.php on the server. That file is excluded from Git.
+$studioConfigPath = __DIR__ . '/config.php';
+if (is_file($studioConfigPath)) {
+    require_once $studioConfigPath;
+}
+if (!defined('STUDIO_ADMIN_PASSWORD')) {
+    define('STUDIO_ADMIN_PASSWORD', '');
+}
 
 $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+$studioSessionStarted = true;
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_set_cookie_params(['lifetime' => 0, 'path' => '/admin/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
-    session_start();
+    session_name('RAJESH_STUDIO_SESSION');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    $studioSessionStarted = session_start();
 }
 
 function studio_admin_logged_in() {

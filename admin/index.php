@@ -1,15 +1,24 @@
 <?php
 require_once __DIR__ . '/auth.php';
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 $loginError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['studio_password'])) {
-    if (STUDIO_ADMIN_PASSWORD !== '' && hash_equals(STUDIO_ADMIN_PASSWORD, (string)$_POST['studio_password'])) {
-        session_regenerate_id(true);
-        $_SESSION['studio_admin'] = true;
-        $_SESSION['studio_csrf'] = bin2hex(random_bytes(32));
-        header('Location: index.php');
-        exit;
+    if (!$studioSessionStarted) {
+        $loginError = 'The server could not start a sign-in session. Please contact your hosting support.';
+    } elseif (STUDIO_ADMIN_PASSWORD !== '' && hash_equals(STUDIO_ADMIN_PASSWORD, (string)$_POST['studio_password'])) {
+        if (session_regenerate_id(true)) {
+            $_SESSION['studio_admin'] = true;
+            $_SESSION['studio_csrf'] = bin2hex(random_bytes(32));
+            session_write_close();
+            header('Location: index.php');
+            exit;
+        }
+        $loginError = 'The server could not save your sign-in session. Please contact your hosting support.';
     }
-    $loginError = STUDIO_ADMIN_PASSWORD === '' ? 'Set your password in admin/auth.php first.' : 'That password did not match.';
+    if ($loginError === '') {
+        $loginError = STUDIO_ADMIN_PASSWORD === '' ? 'Create admin/config.php on the server and set your password there.' : 'That password did not match.';
+    }
 }
 if (isset($_POST['studio_logout'])) {
     $_SESSION = [];
@@ -49,15 +58,15 @@ let photos=structuredClone(defaultPhotos),hero='DATA/PHOTOGRAPHS/_DSC5792-hero.j
 const el=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), previewSrc=s=>String(s||'').startsWith('DATA/')?'../'+s:s;
 function render(){el('photos').innerHTML=photos.map((p,i)=>`<article class="row"><img class="preview" src="${esc(previewSrc(p.image))}" alt=""><div><div class="fields"><input data-i="${i}" data-k="title" aria-label="Photo title" placeholder="Photo title" value="${esc(p.title)}"><input data-i="${i}" data-k="location" aria-label="Location" placeholder="Location" value="${esc(p.location)}"><select data-i="${i}" data-k="category" aria-label="Collection">${categories.map(c=>`<option ${p.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select><input data-i="${i}" data-k="image" aria-label="Image path or URL" placeholder="Image path or URL" value="${esc(p.image)}"></div><div class="actions"><label class="button secondary">Replace image <input data-replace="${i}" type="file" accept="image/*" hidden></label><button class="danger" data-delete="${i}">Remove</button></div></div></article>`).join('');
 el('heroSelect').innerHTML=photos.map(p=>`<option value="${esc(p.image)}" ${hero===p.image?'selected':''}>${esc(p.title||p.image)}</option>`).join('')+`<option value="${esc(hero)}" ${photos.some(p=>p.image===hero)?'':'selected'}>${esc(hero)}</option>`;
-el('photos').querySelectorAll('[data-i]').forEach(x=>x.addEventListener('input',()=>{photos[+x.dataset.i][x.dataset.k]=x.value;if(x.dataset.k==='image')render()}));
+el('photos').querySelectorAll('[data-i]').forEach(x=>x.addEventListener('input',()=>{photos[+x.dataset.i][x.dataset.k]=x.value;if(x.dataset.k==='image'){const row=x.closest('.row');if(row)row.querySelector('.preview').src=previewSrc(x.value)}}));
 el('photos').querySelectorAll('[data-delete]').forEach(x=>x.onclick=()=>{photos.splice(+x.dataset.delete,1);render()});
-el('photos').querySelectorAll('[data-replace]').forEach(x=>x.onchange=async()=>{if(x.files[0]){const url=await upload(x.files[0]);if(url){photos[+x.dataset.replace].image=url;render()}}});
+el('photos').querySelectorAll('[data-replace]').forEach(x=>x.onchange=async()=>{try{if(x.files[0]){const url=await upload(x.files[0]);if(url){photos[+x.dataset.replace].image=url;render();el('status').textContent='Photo uploaded. Save changes to publish it.'}}}catch(err){el('status').textContent=err.message}});
 }
 async function upload(file){const f=new FormData();f.append('photo',file);const r=await fetch('upload.php',{method:'POST',headers:{'X-Studio-CSRF':<?= json_encode($_SESSION['studio_csrf']) ?>},body:f});const d=await r.json();if(!r.ok)throw Error(d.error||'Upload failed');return d.url}
 el('heroSelect').onchange=e=>hero=e.target.value;
 el('heroUpload').onchange=async e=>{try{if(e.target.files[0])hero=await upload(e.target.files[0]);render();el('status').textContent='Hero image uploaded. Save changes to publish it.'}catch(err){el('status').textContent=err.message}};
 el('add').onclick=()=>{photos.push({id:'p'+Date.now(),title:'New photograph',location:'',category:categories[0],image:'',baseINR:2400,baseUSD:35,digitalINR:900,digitalUSD:14,sellPrint:true,sellDigital:true,showPortfolio:true});render()};
-el('save').onclick=async()=>{try{el('status').textContent='Saving…';const r=await fetch('save.php',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-CSRF':<?= json_encode($_SESSION['studio_csrf']) ?>},body:JSON.stringify({hero:{image:hero},photos})});const d=await r.json();if(!r.ok)throw Error(d.error||'Save failed');el('status').textContent='Saved. The homepage will use these photos.'}catch(err){el('status').textContent=err.message}};
+el('save').onclick=async()=>{try{if(photos.some(p=>!String(p.image||'').trim()))throw Error('Choose or upload an image for every photograph before saving.');if(!String(hero||'').trim())throw Error('Choose a hero photograph before saving.');el('status').textContent='Saving…';const r=await fetch('save.php',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-CSRF':<?= json_encode($_SESSION['studio_csrf']) ?>},body:JSON.stringify({hero:{image:hero},photos})});const d=await r.json();if(!r.ok)throw Error(d.error||'Save failed');el('status').textContent='Saved. The homepage will use these photos.'}catch(err){el('status').textContent=err.message}};
 async function load(){try{const r=await fetch('../api/site.php',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.hero?.image)hero=d.hero.image;if(Array.isArray(d.photos)&&d.photos.length)photos=d.photos}}catch(_){}render()}
 load();
 </script>
