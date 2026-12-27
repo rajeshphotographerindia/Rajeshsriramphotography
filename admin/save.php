@@ -41,6 +41,24 @@ $out['photos'] = array_values($payload['photos']);
 $out['categories'] = $categories;
 if (is_array($payload['brand'] ?? null)) $out['brand'] = array_merge(is_array($out['brand'] ?? null) ? $out['brand'] : [], $payload['brand']);
 if (is_array($payload['about'] ?? null)) $out['about'] = array_merge(is_array($out['about'] ?? null) ? $out['about'] : [], $payload['about']);
+if (isset($payload['featuredTiles'])) {
+    if (!is_array($payload['featuredTiles']) || count($payload['featuredTiles']) > 20) { http_response_code(400); echo json_encode(['error' => 'Use no more than 20 homepage cards.']); exit; }
+    $tiles = [];
+    foreach ($payload['featuredTiles'] as $tile) {
+        if (!is_array($tile)) continue;
+        $id = (string)($tile['id'] ?? ''); $eyebrow = trim((string)($tile['eyebrow'] ?? '')); $title = trim((string)($tile['title'] ?? ''));
+        $image = trim((string)($tile['image'] ?? '')); $href = trim((string)($tile['href'] ?? ''));
+        if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $id) || $title === '' || strlen($title) > 120 || strlen($eyebrow) > 80 || $image === '') continue;
+        if (!preg_match('~^(?:https?://|/api/photo\.php\?name=)[^\s<>"\']+$~i', $image)) continue;
+        $external = parse_url($href);
+        $safeExternal = is_array($external) && isset($external['scheme'], $external['host']) && strtolower($external['scheme']) === 'https';
+        $safeLocal = preg_match('/^(?:#[A-Za-z0-9_-]+|[A-Za-z0-9][A-Za-z0-9._\/?=&%-]*)$/', $href) === 1;
+        if (!$safeExternal && !$safeLocal) continue;
+        $tiles[] = ['id'=>$id,'eyebrow'=>$eyebrow,'title'=>$title,'image'=>$image,'href'=>$href,'visible'=>!empty($tile['visible'])];
+    }
+    if (count($tiles) !== count($payload['featuredTiles'])) { http_response_code(400); echo json_encode(['error' => 'Check each homepage card title, image, and link.']); exit; }
+    $out['featuredTiles'] = $tiles;
+}
 if (isset($payload['hiddenCategories']) && is_array($payload['hiddenCategories'])) {
     $out['hiddenCategories'] = array_values(array_unique(array_filter($payload['hiddenCategories'], function ($name) use ($categories) { return is_string($name) && in_array($name, $categories, true); })));
 }

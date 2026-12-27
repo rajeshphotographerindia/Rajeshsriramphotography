@@ -233,29 +233,8 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal-on-scroll">
         <div id="dynamicCollectionTiles" style="display:contents"></div>
 
-        <a href="shop.html" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle block">
-          <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80" alt="Framed Prints Shop" class="w-full h-full object-cover img-zoom" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6">
-            <span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collector Editions</span>
-            <h3 class="font-serif text-2xl text-white mt-0.5">Prints &amp; Digital Shop</h3>
-          </div>
-        </a>
+        <div id="dynamicFeatureTiles" style="display:contents"></div>
 
-        <a href="#reviews" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle block">
-          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80" alt="Collector Testimonials" class="w-full h-full object-cover img-zoom" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6">
-            <span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Kind Words</span>
-            <h3 class="font-serif text-2xl text-white mt-0.5">Collector Reviews</h3>
-          </div>
-        </a>
-
-        <a href="#instagram" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle block">
-          <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80" alt="Daily Instagram Journal" class="w-full h-full object-cover img-zoom" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6">
-            <span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Daily Frames</span>
-            <h3 class="font-serif text-2xl text-white mt-0.5">Instagram Journal</h3>
-          </div>
-        </a>
       </div>
     </div>
   </section>
@@ -415,6 +394,11 @@
         subtitle: 'Fine-art archival prints & visual stories crafted with quiet patience and timeless light.'
       },
       categories: ['Street & Heritage', 'Landscapes', 'Architecture'],
+      featuredTiles: [
+        { id: 'shop', eyebrow: 'Collector Editions', title: 'Prints & Digital Shop', image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80', href: 'shop.html', visible: true },
+        { id: 'reviews', eyebrow: 'Kind Words', title: 'Collector Reviews', image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80', href: '#reviews', visible: true },
+        { id: 'instagram', eyebrow: 'Daily Frames', title: 'Instagram Journal', image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80', href: '#instagram', visible: true }
+      ],
       hiddenCategories: [], stories: [],
       photos: [
         { id: 'p1', title: 'Dawn at Mylapore Tank', location: 'Mylapore, Chennai', category: 'Street & Heritage', baseINR: 2400, baseUSD: 35, digitalINR: 900, digitalUSD: 14, image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '35mm f/1.8', settings: 'f/4 • 1/500s • ISO 160', description: 'First golden light breaking across the quiet temple tank steps before the morning rush.', sellPrint: true, sellDigital: true, showPortfolio: true },
@@ -489,6 +473,7 @@
             if (d.brand) state.site.brand = { ...DEFAULT_SITE_DATA.brand, ...d.brand };
             if (d.about) state.site.about = { ...DEFAULT_SITE_DATA.about, ...d.about };
             if (d.hero) state.site.hero = { ...DEFAULT_SITE_DATA.hero, ...d.hero };
+            if (Array.isArray(d.featuredTiles)) state.site.featuredTiles = d.featuredTiles;
             if (Array.isArray(d.hiddenCategories)) state.site.hiddenCategories = d.hiddenCategories;
             if (Array.isArray(d.stories)) state.site.stories = d.stories;
             if (Array.isArray(d.photos)) state.site.photos = d.photos;
@@ -542,6 +527,12 @@
         return `<button type="button" data-jump-cat="${escapeHtml(category)}" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left"><img src="${escapeHtml(image)}" style="object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;--thumb-zoom:${zoom};" alt="${escapeHtml(category)} collection" class="w-full h-full object-cover img-zoom" /><div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6"><span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection ${String(index + 1).padStart(2, '0')}</span><h3 class="font-serif text-2xl text-white mt-0.5">${escapeHtml(category)}</h3></div></button>`;
       }).join('');
       container.querySelectorAll('[data-jump-cat]').forEach((b) => b.addEventListener('click', () => { setPortfolioCategory(b.dataset.jumpCat); document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' }); }));
+    }
+
+    function renderFeaturedTiles() {
+      const container = document.getElementById('dynamicFeatureTiles');
+      const tiles = (state.site.featuredTiles || []).filter(tile => tile.visible !== false);
+      container.innerHTML = tiles.map(tile => `<a href="${escapeHtml(tile.href || '#')}" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle block"><img src="${escapeHtml(tile.image || '')}" alt="${escapeHtml(tile.title || '')}" class="w-full h-full object-cover img-zoom" loading="lazy"><div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6"><span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">${escapeHtml(tile.eyebrow || '')}</span><h3 class="font-serif text-2xl text-white mt-0.5">${escapeHtml(tile.title || '')}</h3></div></a>`).join('');
     }
 
     function setPortfolioCategory(cat) {
@@ -679,7 +670,7 @@
         return `<article class="rounded-sm overflow-hidden bg-card border border-subtle">${video || cover}<div class="p-5"><p class="text-[10px] uppercase tracking-[0.2em] text-accent">${item.type === 'video' ? 'Video story' : 'Article'}${item.location ? ' · ' + escapeHtml(item.location) : ''}</p><h3 class="font-serif text-xl text-primary mt-2">${escapeHtml(item.title)}</h3><p class="text-sm text-muted leading-relaxed mt-2">${escapeHtml(item.excerpt || '')}</p>${item.type === 'article' && item.body ? `<details class="mt-4"><summary class="text-xs uppercase tracking-widest text-accent cursor-pointer">Read story</summary><p class="text-sm text-muted leading-relaxed whitespace-pre-line mt-3">${escapeHtml(item.body)}</p></details>` : ''}</div></article>`;
       }).join('');
     }
-    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); renderStories(); }
+    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderFeaturedTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); renderStories(); }
 
     function openLightbox(index) {
       const items = getLightboxItems(); if (!items.length) return;
