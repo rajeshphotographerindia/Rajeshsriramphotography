@@ -134,8 +134,8 @@
     ::-webkit-scrollbar-track { background: var(--bg-primary); }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
   </style>
-<style>.home-disabled #siteDisabledNotice{display:grid!important}.home-disabled > :not(#siteDisabledNotice){display:none!important}</style></head>
-<body class="antialiased selection:bg-[#C8A97E]/30"><div id="siteDisabledNotice" hidden style="min-height:100vh;place-items:center;padding:24px;text-align:center;background:#101010;color:#f5f3ed;font:18px system-ui">This page is currently unavailable. Please check back soon.</div>
+ </head>
+<body class="antialiased selection:bg-[#C8A97E]/30">
 
   <header class="fixed top-0 inset-x-0 z-40 nav-glass border-b border-subtle">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
@@ -175,6 +175,7 @@
       <a href="#collections" class="block py-1 text-primary mobile-nav-link">Collections</a>
       <a href="#portfolio" class="block py-1 text-primary mobile-nav-link">Portfolio</a>
       <a href="#reviews" class="block py-1 text-primary mobile-nav-link">Testimonials</a>
+      <a id="storiesNavLink" href="#stories" class="hidden block py-1 text-primary mobile-nav-link">Stories</a>
       <a href="#about" class="block py-1 text-primary mobile-nav-link">About</a>
       <a href="shop.html" class="block py-1 text-accent font-medium mobile-nav-link">Shop Prints &amp; Digital</a>
       <a href="digital-products.html" class="block py-1 text-primary mobile-nav-link">Presets &amp; Actions</a>
@@ -275,6 +276,10 @@
     </div>
   </section>
 
+  <section id="stories" class="hidden py-20 sm:py-28 bg-primary border-b border-subtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center max-w-2xl mx-auto mb-12"><p class="text-xs uppercase tracking-[0.26em] text-accent mb-2">Moving images &amp; field notes</p><h2 class="font-serif text-3xl sm:text-4xl font-normal text-primary">Stories from the Field</h2></div><div id="storiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div></div>
+  </section>
+
   <section id="reviews" class="py-20 sm:py-28 bg-secondary border-b border-subtle">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-14 reveal-on-scroll">
@@ -367,37 +372,21 @@
         <a href="#portfolio" class="hover:text-primary transition-colors">Portfolio</a>
         <a href="shop.html" class="hover:text-primary transition-colors">Shop</a>
         <a href="#reviews" class="hover:text-primary transition-colors">Testimonials</a>
+        <a id="storiesFooterLink" href="#stories" class="hidden hover:text-primary transition-colors">Stories</a>
         <a id="footerIgPrimary" href="https://www.instagram.com/rajeshsriramphotography" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">@rajeshsriramphotography</a>
         <a id="footerIgSecondary" href="https://www.instagram.com/visualstorybyrajesh" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors">@visualstorybyrajesh</a>
       </div>
     </div>
   </footer>
 
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black/95 backdrop-blur-md p-4 sm:p-8">
-    <div class="absolute top-4 inset-x-4 sm:inset-x-8 flex items-center justify-between text-white">
-      <div id="lightboxCounter" class="text-xs tracking-widest uppercase text-white/60">1 / 6</div>
-      <button id="closeLightboxBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors" aria-label="Close lightbox">✕</button>
-    </div>
-    <button id="lightboxPrevBtn" type="button" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white" aria-label="Previous image">&lsaquo;</button>
-    <button id="lightboxNextBtn" type="button" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white" aria-label="Next image">&rsaquo;</button>
-    <img id="lightboxImg" src="" alt="" class="max-h-[68vh] max-w-[88vw] object-contain shadow-2xl" />
-    <div class="mt-6 max-w-4xl w-full flex flex-col sm:flex-row items-center sm:items-end justify-between gap-5 text-center sm:text-left">
-      <div class="max-w-2xl">
-        <h3 id="lightboxTitle" class="font-serif text-xl sm:text-2xl text-white"></h3>
-        <p id="lightboxStory" class="text-sm text-white/85 font-light italic mt-1.5 leading-relaxed"></p>
-        <p id="lightboxMeta" class="text-xs text-white/55 tracking-wide mt-2"></p>
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
-        <button id="lightboxLikeBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium">
-          <svg id="lightboxHeartIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span id="lightboxLikeCount">0</span>
-        </button>
-        <a id="lightboxIgBtn" href="https://www.instagram.com/rajeshsriramphotography" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/25 hover:border-[#C8A97E] text-white hover:text-[#C8A97E] text-xs font-medium">Instagram Post</a>
-        <a id="lightboxBuyBtn" href="shop.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C8A97E] hover:bg-[#D9BE96] text-[#0F0F0F] text-xs font-semibold">Collect Print / Digital</a>
-      </div>
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-6">
+    <div class="absolute top-3 left-4 sm:left-7 z-10 text-xs tracking-widest uppercase text-white/65" id="lightboxCounter">1 / 6</div><button id="closeLightboxBtn" type="button" class="absolute top-2 right-3 sm:top-4 sm:right-6 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white" aria-label="Close lightbox">×</button>
+    <button id="lightboxPrevBtn" type="button" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-black/50 hover:bg-white/20 text-white" aria-label="Previous image">‹</button><button id="lightboxNextBtn" type="button" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-black/50 hover:bg-white/20 text-white" aria-label="Next image">›</button>
+    <div class="w-full max-w-6xl max-h-[92vh] grid grid-cols-1 md:grid-cols-[minmax(0,1.35fr)_minmax(270px,.8fr)] overflow-hidden rounded-sm bg-[#171717] border border-white/10 shadow-2xl">
+      <div class="min-h-0 bg-black flex items-center justify-center p-3 sm:p-6"><img id="lightboxImg" src="" alt="" class="max-h-[48vh] md:max-h-[84vh] max-w-full object-contain" /></div>
+      <div class="min-h-0 overflow-y-auto p-5 sm:p-8 text-left flex flex-col"><p id="lightboxMeta" class="text-[10px] uppercase tracking-[0.18em] text-white/50"></p><h3 id="lightboxTitle" class="font-serif text-2xl sm:text-3xl text-white mt-3"></h3><p id="lightboxStory" class="text-sm text-white/80 font-light mt-4 leading-7 whitespace-pre-line"></p><div class="mt-auto pt-7 flex flex-wrap items-center gap-2.5"><button id="lightboxLikeBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium"><svg id="lightboxHeartIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span id="lightboxLikeCount">0</span></button><a id="lightboxIgBtn" href="https://www.instagram.com/rajeshsriramphotography" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-2 rounded-full border border-white/25 hover:border-[#C8A97E] text-white hover:text-[#C8A97E] text-xs font-medium">Instagram Post</a><a id="lightboxBuyBtn" href="shop.html" class="inline-flex items-center px-4 py-2 rounded-full bg-[#C8A97E] hover:bg-[#D9BE96] text-[#0F0F0F] text-xs font-semibold">Collect Print / Digital</a></div></div>
     </div>
   </div>
-
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-full bg-card border border-accent text-primary text-xs sm:text-sm font-medium shadow-xl toast-animate"></div>
 
   <script>
@@ -426,7 +415,7 @@
         subtitle: 'Fine-art archival prints & visual stories crafted with quiet patience and timeless light.'
       },
       categories: ['Street & Heritage', 'Landscapes', 'Architecture'],
-      visibility: { pages: { home: true, photoShop: true, digitalProducts: true }, sections: { hero: true, intro: true, collections: true, portfolio: true, reviews: true, instagram: true, about: true, footer: true } },
+      hiddenCategories: [], stories: [],
       photos: [
         { id: 'p1', title: 'Dawn at Mylapore Tank', location: 'Mylapore, Chennai', category: 'Street & Heritage', baseINR: 2400, baseUSD: 35, digitalINR: 900, digitalUSD: 14, image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '35mm f/1.8', settings: 'f/4 • 1/500s • ISO 160', description: 'First golden light breaking across the quiet temple tank steps before the morning rush.', sellPrint: true, sellDigital: true, showPortfolio: true },
         { id: 'p2', title: 'Mist Over the Western Ghats', location: 'Valparai, Tamil Nadu', category: 'Landscapes', baseINR: 2800, baseUSD: 40, digitalINR: 1100, digitalUSD: 16, image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '70-200mm f/2.8', settings: 'f/8 • 1/125s • ISO 100', description: 'Monsoon clouds drifting slowly across layered ridges at sunrise.', sellPrint: true, sellDigital: true, showPortfolio: true },
@@ -475,7 +464,7 @@
     }
 
     function getLightboxItems() {
-      const all = state.site.photos.filter((p) => p.showPortfolio);
+      const all = state.site.photos.filter((p) => p.showPortfolio !== false && !(state.site.hiddenCategories || []).includes(p.category));
       return state.portfolioCategory === 'All' ? all : all.filter((p) => p.category === state.portfolioCategory);
     }
 
@@ -500,7 +489,8 @@
             if (d.brand) state.site.brand = { ...DEFAULT_SITE_DATA.brand, ...d.brand };
             if (d.about) state.site.about = { ...DEFAULT_SITE_DATA.about, ...d.about };
             if (d.hero) state.site.hero = { ...DEFAULT_SITE_DATA.hero, ...d.hero };
-            if (d.visibility) state.site.visibility = { ...DEFAULT_SITE_DATA.visibility, ...d.visibility, pages: { ...DEFAULT_SITE_DATA.visibility.pages, ...(d.visibility.pages || {}) }, sections: { ...DEFAULT_SITE_DATA.visibility.sections, ...(d.visibility.sections || {}) } };
+            if (Array.isArray(d.hiddenCategories)) state.site.hiddenCategories = d.hiddenCategories;
+            if (Array.isArray(d.stories)) state.site.stories = d.stories;
             if (Array.isArray(d.photos)) state.site.photos = d.photos;
             if (Array.isArray(d.categories) && d.categories.length) state.site.categories = d.categories;
             else if (Array.isArray(d.photos)) state.site.categories = [...new Set([...state.site.categories, ...d.photos.map((p) => p.category).filter(Boolean)])];
@@ -531,7 +521,7 @@
 
     function renderPortfolioCategories() {
       const container = document.getElementById('portfolioCategoryFilters');
-      const categories = Array.isArray(state.site.categories) ? state.site.categories : [];
+      const categories = (Array.isArray(state.site.categories) ? state.site.categories : []).filter(category => !(state.site.hiddenCategories || []).includes(category));
       if (state.portfolioCategory !== 'All' && !categories.includes(state.portfolioCategory)) state.portfolioCategory = 'All';
       const items = ['All', ...categories];
       container.innerHTML = items.map((cat) => {
@@ -544,7 +534,7 @@
 
     function renderCollectionTiles() {
       const container = document.getElementById('dynamicCollectionTiles');
-      const categories = Array.isArray(state.site.categories) ? state.site.categories : [];
+      const categories = (Array.isArray(state.site.categories) ? state.site.categories : []).filter(category => !(state.site.hiddenCategories || []).includes(category));
       container.innerHTML = categories.map((category, index) => {
         const photo = state.site.photos.find((p) => p.category === category && p.showPortfolio !== false);
         const image = photo ? photo.image : 'https://placehold.co/900x675/191919/C8A97E?text=' + encodeURIComponent(category);
@@ -620,7 +610,7 @@
         const fy = p.focalY != null ? Number(p.focalY) : 50;
         const tz = p.zoom != null ? Number(p.zoom) : 1;
         return `
-        <figure class="group relative aspect-[4/3] break-inside-avoid rounded-none overflow-hidden bg-card border border-subtle hover:border-strong cursor-pointer shadow-lg transition-all" data-portfolio-idx="${idx}">
+        <figure class="group relative aspect-[4/5] break-inside-avoid rounded-none overflow-hidden bg-card border border-subtle hover:border-strong cursor-pointer shadow-lg transition-all" data-portfolio-idx="${idx}">
           <img src="${escapeHtml(p.image)}" style="object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;--thumb-zoom:${tz};" onerror="this.src='https://placehold.co/800x600/181818/C8A97E?text=Portfolio+Frame'" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover block img-zoom" loading="lazy" />
           <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
             <button type="button" data-like-id="${escapeHtml(p.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-sm text-white text-[11px] font-medium" aria-label="Like photograph">
@@ -670,19 +660,26 @@
       `).join('');
     }
 
-    function applyVisibility() {
-      const v = state.site.visibility || DEFAULT_SITE_DATA.visibility;
-      const pages = v.pages || {}, sections = v.sections || {};
-      document.body.classList.toggle('home-disabled', pages.home === false);
-      document.getElementById('siteDisabledNotice').hidden = pages.home !== false;
-      const sectionIds = { hero:'top', intro:'intro', collections:'collections', portfolio:'portfolio', reviews:'reviews', instagram:'instagram', about:'about' };
-      Object.entries(sectionIds).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.style.display=sections[key]===false?'none':'';document.querySelectorAll('a[href="#'+id+'"]').forEach(link=>link.style.display=sections[key]===false?'none':'')});
-      const footer=document.querySelector('body > footer');if(footer)footer.style.display=sections.footer===false?'none':'';
-      document.querySelectorAll('a[href^="shop.html"]').forEach(el=>el.style.display=pages.photoShop===false?'none':'');
-      document.querySelectorAll('a[href^="digital-products.html"]').forEach(el=>el.style.display=pages.digitalProducts===false?'none':'');
-      const lightboxBuy=document.getElementById('lightboxBuyBtn');if(lightboxBuy)lightboxBuy.style.display=pages.photoShop===false?'none':'';
+    function renderStories() {
+      const grid = document.getElementById('storiesGrid');
+      const items = (state.site.stories || []).filter(item => item.visible !== false);
+      if (!items.length) { document.getElementById('stories').classList.add('hidden'); document.getElementById('storiesNavLink').classList.add('hidden'); document.getElementById('storiesFooterLink').classList.add('hidden'); return; }
+      document.getElementById('stories').classList.remove('hidden'); document.getElementById('storiesNavLink').classList.remove('hidden'); document.getElementById('storiesFooterLink').classList.remove('hidden');
+      grid.innerHTML = items.map(item => {
+        const cover = item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full aspect-[4/5] object-cover" loading="lazy">` : '';
+        let video = '';
+        if (item.type === 'video') {
+          const url = String(item.videoUrl || '');
+          const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+          const vm = url.match(/vimeo\.com\/(?:video\/)?([0-9]+)/);
+          if (yt) video = `<iframe class="w-full aspect-video" src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${escapeHtml(item.title)}" loading="lazy" allowfullscreen></iframe>`;
+          else if (vm) video = `<iframe class="w-full aspect-video" src="https://player.vimeo.com/video/${vm[1]}" title="${escapeHtml(item.title)}" loading="lazy" allowfullscreen></iframe>`;
+          else if (/\.mp4(?:$|\?)/i.test(url)) video = `<video class="w-full aspect-video bg-black" controls preload="metadata" poster="${escapeHtml(item.image || '')}"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
+        }
+        return `<article class="rounded-sm overflow-hidden bg-card border border-subtle">${video || cover}<div class="p-5"><p class="text-[10px] uppercase tracking-[0.2em] text-accent">${item.type === 'video' ? 'Video story' : 'Article'}${item.location ? ' · ' + escapeHtml(item.location) : ''}</p><h3 class="font-serif text-xl text-primary mt-2">${escapeHtml(item.title)}</h3><p class="text-sm text-muted leading-relaxed mt-2">${escapeHtml(item.excerpt || '')}</p>${item.type === 'article' && item.body ? `<details class="mt-4"><summary class="text-xs uppercase tracking-widest text-accent cursor-pointer">Read story</summary><p class="text-sm text-muted leading-relaxed whitespace-pre-line mt-3">${escapeHtml(item.body)}</p></details>` : ''}</div></article>`;
+      }).join('');
     }
-    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); applyVisibility(); }
+    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); renderStories(); }
 
     function openLightbox(index) {
       const items = getLightboxItems(); if (!items.length) return;

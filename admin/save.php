@@ -41,22 +41,25 @@ $out['photos'] = array_values($payload['photos']);
 $out['categories'] = $categories;
 if (is_array($payload['brand'] ?? null)) $out['brand'] = array_merge(is_array($out['brand'] ?? null) ? $out['brand'] : [], $payload['brand']);
 if (is_array($payload['about'] ?? null)) $out['about'] = array_merge(is_array($out['about'] ?? null) ? $out['about'] : [], $payload['about']);
-if (isset($payload['visibility'])) {
-    if (!is_array($payload['visibility'])) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Visibility settings are invalid.']);
-        exit;
+if (isset($payload['hiddenCategories']) && is_array($payload['hiddenCategories'])) {
+    $out['hiddenCategories'] = array_values(array_unique(array_filter($payload['hiddenCategories'], function ($name) use ($categories) { return is_string($name) && in_array($name, $categories, true); })));
+}
+if (isset($payload['stories'])) {
+    if (!is_array($payload['stories']) || count($payload['stories']) > 200) { http_response_code(400); echo json_encode(['error' => 'Use no more than 200 stories.']); exit; }
+    $stories = [];
+    foreach ($payload['stories'] as $story) {
+        if (!is_array($story)) continue;
+        $id = (string)($story['id'] ?? ''); $type = (string)($story['type'] ?? 'article'); $title = trim((string)($story['title'] ?? ''));
+        $videoUrl = trim((string)($story['videoUrl'] ?? '')); $image = trim((string)($story['image'] ?? ''));
+        if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $id) || !in_array($type, ['video', 'article'], true) || $title === '' || strlen($title) > 140) continue;
+        if ($videoUrl !== '') { $u = parse_url($videoUrl); if (!$u || !isset($u['scheme'], $u['host']) || strtolower($u['scheme']) !== 'https') continue; }
+        if ($type === 'video' && $videoUrl === '') continue;
+        if ($image !== '' && !preg_match('~^(?:https?://|/api/photo\.php\?name=)[^\s<>"\']+$~i', $image)) continue;
+        $excerpt = trim((string)($story['excerpt'] ?? '')); $body = trim((string)($story['body'] ?? '')); $location = trim((string)($story['location'] ?? ''));
+        if (strlen($excerpt) > 800 || strlen($body) > 30000 || strlen($location) > 120) continue;
+        $stories[] = ['id'=>$id,'type'=>$type,'title'=>$title,'videoUrl'=>$videoUrl,'image'=>$image,'excerpt'=>$excerpt,'body'=>$body,'location'=>$location,'visible'=>!empty($story['visible'])];
     }
-    $currentVisibility = is_array($out['visibility'] ?? null) ? $out['visibility'] : [];
-    $pages = is_array($currentVisibility['pages'] ?? null) ? $currentVisibility['pages'] : [];
-    $sections = is_array($currentVisibility['sections'] ?? null) ? $currentVisibility['sections'] : [];
-    foreach (['home', 'photoShop', 'digitalProducts'] as $key) {
-        if (isset($payload['visibility']['pages'][$key])) $pages[$key] = (bool)$payload['visibility']['pages'][$key];
-    }
-    foreach (['hero', 'intro', 'collections', 'portfolio', 'reviews', 'instagram', 'about', 'footer'] as $key) {
-        if (isset($payload['visibility']['sections'][$key])) $sections[$key] = (bool)$payload['visibility']['sections'][$key];
-    }
-    $out['visibility'] = ['pages' => $pages, 'sections' => $sections];
+    $out['stories'] = $stories;
 }
 if (isset($payload['instagram'])) {
     if (!is_array($payload['instagram']) || count($payload['instagram']) !== 6) {
