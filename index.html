@@ -228,29 +228,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal-on-scroll">
-        <button type="button" data-jump-cat="Street & Heritage" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left">
-          <img src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=900&q=80" alt="Street and Heritage" class="w-full h-full object-cover img-zoom" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6">
-            <span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection 01</span>
-            <h3 class="font-serif text-2xl text-white mt-0.5">Street &amp; Heritage</h3>
-          </div>
-        </button>
-
-        <button type="button" data-jump-cat="Landscapes" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left">
-          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80" alt="Landscapes" class="w-full h-full object-cover img-zoom" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6">
-            <span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection 02</span>
-            <h3 class="font-serif text-2xl text-white mt-0.5">Fine-Art Landscapes</h3>
-          </div>
-        </button>
-
-        <button type="button" data-jump-cat="Architecture" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left">
-          <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80" alt="Architecture" class="w-full h-full object-cover img-zoom" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6">
-            <span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection 03</span>
-            <h3 class="font-serif text-2xl text-white mt-0.5">Architecture &amp; Light</h3>
-          </div>
-        </button>
+        <div id="dynamicCollectionTiles" style="display:contents"></div>
 
         <a href="shop.html" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle block">
           <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80" alt="Framed Prints Shop" class="w-full h-full object-cover img-zoom" />
@@ -289,12 +267,7 @@
         <a href="shop.html" class="text-xs uppercase tracking-[0.2em] text-accent hover:underline">Visit Print &amp; Digital Shop &rarr;</a>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-10 reveal-on-scroll">
-        <button type="button" data-portfolio-cat="All" class="portfolio-cat-btn px-4 py-2 rounded-full text-xs font-medium bg-accent text-[#0F0F0F] transition-all">All Works</button>
-        <button type="button" data-portfolio-cat="Street & Heritage" class="portfolio-cat-btn px-4 py-2 rounded-full text-xs font-medium border border-subtle text-muted hover:text-primary transition-all">Street &amp; Heritage</button>
-        <button type="button" data-portfolio-cat="Landscapes" class="portfolio-cat-btn px-4 py-2 rounded-full text-xs font-medium border border-subtle text-muted hover:text-primary transition-all">Landscapes</button>
-        <button type="button" data-portfolio-cat="Architecture" class="portfolio-cat-btn px-4 py-2 rounded-full text-xs font-medium border border-subtle text-muted hover:text-primary transition-all">Architecture</button>
-      </div>
+      <div id="portfolioCategoryFilters" class="flex flex-wrap items-center gap-2 sm:gap-3 mb-10 reveal-on-scroll"></div>
 
       <div id="portfolioGrid" class="columns-1 sm:columns-2 lg:columns-3 gap-8 space-y-8"></div>
     </div>
@@ -450,6 +423,7 @@
         headline: 'Light, Heritage & Stillness.',
         subtitle: 'Fine-art archival prints & visual stories crafted with quiet patience and timeless light.'
       },
+      categories: ['Street & Heritage', 'Landscapes', 'Architecture'],
       photos: [
         { id: 'p1', title: 'Dawn at Mylapore Tank', location: 'Mylapore, Chennai', category: 'Street & Heritage', baseINR: 2400, baseUSD: 35, digitalINR: 900, digitalUSD: 14, image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '35mm f/1.8', settings: 'f/4 • 1/500s • ISO 160', description: 'First golden light breaking across the quiet temple tank steps before the morning rush.', sellPrint: true, sellDigital: true, showPortfolio: true },
         { id: 'p2', title: 'Mist Over the Western Ghats', location: 'Valparai, Tamil Nadu', category: 'Landscapes', baseINR: 2800, baseUSD: 40, digitalINR: 1100, digitalUSD: 16, image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85', camera: 'Sony a7 III', lens: '70-200mm f/2.8', settings: 'f/8 • 1/125s • ISO 100', description: 'Monsoon clouds drifting slowly across layered ridges at sunrise.', sellPrint: true, sellDigital: true, showPortfolio: true },
@@ -480,7 +454,7 @@
     async function loadLikes() {
       loadUserLikedLocal();
       try {
-        const res = await fetch('/api/likes', { cache: 'no-store' });
+        const res = await fetch('api/likes.php', { cache: 'no-store' });
         if (res.ok) { state.likes = (await res.json()) || {}; renderPortfolio(); syncLightboxLikeUI(); }
       } catch (_) {}
     }
@@ -492,7 +466,7 @@
       try { localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify(state.userLiked)); } catch (_) {}
       renderPortfolio(); syncLightboxLikeUI();
       try {
-        const res = await fetch('/api/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photoId, action: alreadyLiked ? 'unlike' : 'like' }) });
+        const res = await fetch('api/like.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photoId, action: alreadyLiked ? 'unlike' : 'like' }) });
         if (res.ok) { const d = await res.json(); state.likes[photoId] = d.count; renderPortfolio(); syncLightboxLikeUI(); }
       } catch (_) {}
     }
@@ -523,7 +497,9 @@
             if (d.brand) state.site.brand = { ...DEFAULT_SITE_DATA.brand, ...d.brand };
             if (d.about) state.site.about = { ...DEFAULT_SITE_DATA.about, ...d.about };
             if (d.hero) state.site.hero = { ...DEFAULT_SITE_DATA.hero, ...d.hero };
-            if (Array.isArray(d.photos) && d.photos.length) state.site.photos = d.photos;
+            if (Array.isArray(d.photos)) state.site.photos = d.photos;
+            if (Array.isArray(d.categories) && d.categories.length) state.site.categories = d.categories;
+            else if (Array.isArray(d.photos)) state.site.categories = [...new Set([...state.site.categories, ...d.photos.map((p) => p.category).filter(Boolean)])];
             if (Array.isArray(d.instagram) && d.instagram.length === 6) state.site.instagram = d.instagram;
             if (Array.isArray(d.testimonials) && d.testimonials.length) state.site.testimonials = d.testimonials;
           }
@@ -543,14 +519,38 @@
       el.textContent = msg; el.classList.remove('hidden');
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function safeInstagramHref(value) {
+      try { const url = new URL(String(value || '')); return url.protocol === 'https:' && (url.hostname === 'instagram.com' || url.hostname.endsWith('.instagram.com')) ? url.href : ''; } catch (_) { return ''; }
+    }
+    function getInstagramHref(value) { return safeInstagramHref(value) || safeInstagramHref(DEFAULT_SITE_DATA.brand.igPrimaryUrl); }
+
+    function renderPortfolioCategories() {
+      const container = document.getElementById('portfolioCategoryFilters');
+      const categories = Array.isArray(state.site.categories) ? state.site.categories : [];
+      if (state.portfolioCategory !== 'All' && !categories.includes(state.portfolioCategory)) state.portfolioCategory = 'All';
+      const items = ['All', ...categories];
+      container.innerHTML = items.map((cat) => {
+        const active = state.portfolioCategory === cat;
+        const label = cat === 'All' ? 'All Works' : cat;
+        return `<button type="button" data-portfolio-cat="${escapeHtml(cat)}" class="portfolio-cat-btn px-4 py-2 rounded-full text-xs font-medium transition-all ${active ? 'bg-accent text-[#0F0F0F]' : 'border border-subtle text-muted hover:text-primary'}">${escapeHtml(label)}</button>`;
+      }).join('');
+      container.querySelectorAll('[data-portfolio-cat]').forEach((b) => b.addEventListener('click', () => setPortfolioCategory(b.dataset.portfolioCat)));
+    }
+
+    function renderCollectionTiles() {
+      const container = document.getElementById('dynamicCollectionTiles');
+      const categories = Array.isArray(state.site.categories) ? state.site.categories : [];
+      container.innerHTML = categories.map((category, index) => {
+        const photo = state.site.photos.find((p) => p.category === category && p.showPortfolio !== false);
+        const image = photo ? photo.image : 'https://placehold.co/900x675/191919/C8A97E?text=' + encodeURIComponent(category);
+        return `<button type="button" data-jump-cat="${escapeHtml(category)}" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left"><img src="${escapeHtml(image)}" alt="${escapeHtml(category)} collection" class="w-full h-full object-cover img-zoom" /><div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6"><span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection ${String(index + 1).padStart(2, '0')}</span><h3 class="font-serif text-2xl text-white mt-0.5">${escapeHtml(category)}</h3></div></button>`;
+      }).join('');
+      container.querySelectorAll('[data-jump-cat]').forEach((b) => b.addEventListener('click', () => { setPortfolioCategory(b.dataset.jumpCat); document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' }); }));
+    }
 
     function setPortfolioCategory(cat) {
       state.portfolioCategory = cat;
-      document.querySelectorAll('.portfolio-cat-btn').forEach((b) => {
-        const active = b.dataset.portfolioCat === cat;
-        b.className = `portfolio-cat-btn px-4 py-2 rounded-full text-xs font-medium transition-all ${active ? 'bg-accent text-[#0F0F0F]' : 'border border-subtle text-muted hover:text-primary'}`;
-      });
       renderPortfolio();
     }
 
@@ -561,17 +561,17 @@
       document.getElementById('brandSubHeader').textContent = brand.subtitle;
       document.getElementById('brandNameFooter').textContent = brand.name;
       document.getElementById('footerCopyrightEl').textContent = brand.copyright;
-      document.getElementById('headerIgLink').href = brand.igPrimaryUrl;
+      document.getElementById('headerIgLink').href = getInstagramHref(brand.igPrimaryUrl);
       document.getElementById('headerIgHandle').textContent = brand.igPrimaryHandle;
-      document.getElementById('introIgLink').href = brand.igPrimaryUrl;
-      document.getElementById('igCardAvatarLink').href = brand.igPrimaryUrl;
+      document.getElementById('introIgLink').href = getInstagramHref(brand.igPrimaryUrl);
+      document.getElementById('igCardAvatarLink').href = getInstagramHref(brand.igPrimaryUrl);
       document.getElementById('igCardAvatarImg').src = about.portrait;
       document.getElementById('igCardHandle').textContent = brand.igPrimaryHandle;
       document.getElementById('igCardSearchHint').textContent = brand.igPrimaryHandle;
-      document.getElementById('igPrimaryCta').href = brand.igPrimaryUrl;
+      document.getElementById('igPrimaryCta').href = getInstagramHref(brand.igPrimaryUrl);
       document.getElementById('igPrimaryCtaLabel').textContent = `Follow ${brand.igPrimaryHandle}`;
-      document.getElementById('igQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${encodeURIComponent(brand.igPrimaryUrl)}`;
-      document.getElementById('footerIgPrimary').href = brand.igPrimaryUrl;
+      document.getElementById('igQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${encodeURIComponent(getInstagramHref(brand.igPrimaryUrl))}`;
+      document.getElementById('footerIgPrimary').href = getInstagramHref(brand.igPrimaryUrl);
       document.getElementById('footerIgPrimary').textContent = brand.igPrimaryHandle;
       document.getElementById('igSectionHeading').textContent = brand.igHeading;
       document.getElementById('igSectionSubtitle').textContent = brand.igSubtitle;
@@ -604,12 +604,13 @@
 
     function renderPortfolio() {
       const grid = document.getElementById('portfolioGrid');
+      renderPortfolioCategories();
       const items = getLightboxItems();
       if (!items.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-muted">No photographs in this category yet.</div>`; return; }
       grid.innerHTML = items.map((p, idx) => {
         const liked = Boolean(state.userLiked[p.id]);
         const likeCount = Number(state.likes[p.id]) || 0;
-        const igHref = (p.instagramUrl && p.instagramUrl.trim()) || state.site.brand.igPrimaryUrl;
+        const igHref = getInstagramHref(p.instagramUrl || state.site.brand.igPrimaryUrl);
         const fx = p.focalX != null ? Number(p.focalX) : 50;
         const fy = p.focalY != null ? Number(p.focalY) : 50;
         const tz = p.zoom != null ? Number(p.zoom) : 1;
@@ -664,7 +665,7 @@
       `).join('');
     }
 
-    function renderAll() { renderBrandAndHero(); renderPortfolio(); renderTestimonials(); renderInstagram(); }
+    function renderAll() { renderBrandAndHero(); renderCollectionTiles(); renderPortfolio(); renderTestimonials(); renderInstagram(); }
 
     function openLightbox(index) {
       const items = getLightboxItems(); if (!items.length) return;
@@ -676,7 +677,7 @@
       if (p.description && p.description.trim()) { st.textContent = `“${p.description.trim()}”`; st.classList.remove('hidden'); } else st.classList.add('hidden');
       document.getElementById('lightboxMeta').textContent = `${p.location} • ${p.camera || ''} • ${p.lens || ''} • ${p.settings || ''}`.replace(/(\s•\s)+/g, ' • ').replace(/\s•\s$/, '');
       document.getElementById('lightboxCounter').textContent = `${state.lightboxIndex + 1} / ${items.length}`;
-      document.getElementById('lightboxIgBtn').href = (p.instagramUrl && p.instagramUrl.trim()) || state.site.brand.igPrimaryUrl;
+      document.getElementById('lightboxIgBtn').href = getInstagramHref(p.instagramUrl || state.site.brand.igPrimaryUrl);
       const buyBtn = document.getElementById('lightboxBuyBtn');
       if (p.sellPrint || p.sellDigital !== false) { buyBtn.classList.remove('hidden'); buyBtn.href = `shop.html?photo=${encodeURIComponent(p.id)}`; } else buyBtn.classList.add('hidden');
       const m = document.getElementById('lightboxModal'); m.classList.remove('hidden'); m.classList.add('flex');
@@ -693,8 +694,6 @@
       });
       document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileNav').classList.toggle('hidden'));
       document.querySelectorAll('.mobile-nav-link').forEach((l) => l.addEventListener('click', () => document.getElementById('mobileNav').classList.add('hidden')));
-      document.querySelectorAll('.portfolio-cat-btn').forEach((b) => b.addEventListener('click', () => setPortfolioCategory(b.dataset.portfolioCat)));
-      document.querySelectorAll('[data-jump-cat]').forEach((b) => b.addEventListener('click', () => { setPortfolioCategory(b.dataset.jumpCat); document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' }); }));
 
       document.getElementById('copyIgHandleBtn').addEventListener('click', () => {
         const handle = state.site.brand.igPrimaryHandle || '@rajeshsriramphotography';

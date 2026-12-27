@@ -8,18 +8,32 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 $payload = json_decode(file_get_contents('php://input'), true);
-if (!is_array($payload) || !is_array($payload['photos'] ?? null) || !is_array($payload['hero'] ?? null)) {
+if (!is_array($payload) || !is_array($payload['photos'] ?? null) || !is_array($payload['hero'] ?? null) || !is_array($payload['categories'] ?? null)) {
     http_response_code(400);
-    echo json_encode(['error' => 'Hero and photo data are required.']);
+    echo json_encode(['error' => 'Hero, category, and photo data are required.']);
     exit;
 }
-if (count($payload['photos']) > 300) {
+$categories = [];
+foreach ($payload['categories'] as $category) {
+    if (!is_string($category)) continue;
+    $category = trim($category);
+    if ($category === '' || strlen($category) > 120) continue;
+    $key = strtolower($category);
+    if (!isset($categories[$key])) $categories[$key] = $category;
+}
+$categories = array_values($categories);
+if (!$categories || count($categories) > 50 || count($payload['photos']) > 300) {
     http_response_code(400);
-    echo json_encode(['error' => 'Too many photos.']);
+    echo json_encode(['error' => 'Use 1 to 50 collections and no more than 300 photographs.']);
     exit;
 }
-$out = ['hero' => $payload['hero'], 'photos' => array_values($payload['photos'])];
 $file = dirname(__DIR__) . '/DATA/site-data.json';
+$existing = is_file($file) ? json_decode(file_get_contents($file), true) : [];
+$out = is_array($existing) ? $existing : [];
+$out['hero'] = $payload['hero'];
+$out['photos'] = array_values($payload['photos']);
+$out['categories'] = $categories;
+if (is_array($payload['brand'] ?? null)) $out['brand'] = array_merge(is_array($out['brand'] ?? null) ? $out['brand'] : [], $payload['brand']);
 $json = json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 if ($json === false || file_put_contents($file, $json . PHP_EOL, LOCK_EX) === false) {
     http_response_code(500);
