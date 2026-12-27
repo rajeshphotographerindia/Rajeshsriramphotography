@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/storage.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -14,7 +15,12 @@ if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $photoId) || !in_array($action, ['lik
     echo json_encode(['error' => 'Invalid like request.']);
     exit;
 }
-$file = dirname(__DIR__) . '/DATA/photo-likes.json';
+$file = studio_likes_file();
+if ($file === false) {
+    http_response_code(500);
+    echo json_encode(['error' => 'Could not access private Studio storage.']);
+    exit;
+}
 $handle = @fopen($file, 'c+');
 if (!$handle || !flock($handle, LOCK_EX)) {
     if ($handle) fclose($handle);

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once dirname(__DIR__) . '/api/storage.php';
 studio_require_admin();
 header('Content-Type: application/json; charset=utf-8');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_FILES['photo'])) {
@@ -21,8 +22,8 @@ if (!isset($extensions[$mime])) {
     echo json_encode(['error' => 'Use a JPG, PNG, WEBP, or GIF image.']);
     exit;
 }
-$folder = dirname(__DIR__) . '/DATA/PHOTOGRAPHS';
-if (!is_dir($folder) && !mkdir($folder, 0755, true)) {
+$folder = studio_photos_dir();
+if ($folder === false) {
     http_response_code(500);
     echo json_encode(['error' => 'Could not create the photo folder.']);
     exit;
@@ -33,4 +34,4 @@ if (!move_uploaded_file($photo['tmp_name'], $folder . '/' . $name)) {
     echo json_encode(['error' => 'Could not store the uploaded image.']);
     exit;
 }
-echo json_encode(['ok' => true, 'url' => 'DATA/PHOTOGRAPHS/' . $name]);
+echo json_encode(['ok' => true, 'url' => '/api/photo.php?name=' . rawurlencode($name)]);

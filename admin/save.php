@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once dirname(__DIR__) . '/api/storage.php';
 studio_require_admin();
 header('Content-Type: application/json; charset=utf-8');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -27,7 +28,12 @@ if (!$categories || count($categories) > 50 || count($payload['photos']) > 300) 
     echo json_encode(['error' => 'Use 1 to 50 collections and no more than 300 photographs.']);
     exit;
 }
-$file = dirname(__DIR__) . '/DATA/site-data.json';
+$file = studio_site_data_file();
+if ($file === false) {
+    http_response_code(500);
+    echo json_encode(['error' => 'Could not access private Studio storage. Check the hosting account folder permissions.']);
+    exit;
+}
 $existing = is_file($file) ? json_decode(file_get_contents($file), true) : [];
 $out = is_array($existing) ? $existing : [];
 $out['hero'] = $payload['hero'];

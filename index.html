@@ -418,7 +418,7 @@
         stat3Value: 'Global', stat3Label: 'Insured Shipping'
       },
       hero: {
-        image: 'DATA/PHOTOGRAPHS/_DSC5792-hero.jpg',
+        image: '/api/photo.php?name=_DSC5792-hero.jpg',
         tagline: 'Chennai • Western Ghats • South India',
         headline: 'Light, Heritage & Stillness.',
         subtitle: 'Fine-art archival prints & visual stories crafted with quiet patience and timeless light.'
@@ -544,7 +544,8 @@
       container.innerHTML = categories.map((category, index) => {
         const photo = state.site.photos.find((p) => p.category === category && p.showPortfolio !== false);
         const image = photo ? photo.image : 'https://placehold.co/900x675/191919/C8A97E?text=' + encodeURIComponent(category);
-        return `<button type="button" data-jump-cat="${escapeHtml(category)}" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left"><img src="${escapeHtml(image)}" alt="${escapeHtml(category)} collection" class="w-full h-full object-cover img-zoom" /><div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6"><span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection ${String(index + 1).padStart(2, '0')}</span><h3 class="font-serif text-2xl text-white mt-0.5">${escapeHtml(category)}</h3></div></button>`;
+        const fx = photo?.focalX != null ? Number(photo.focalX) : 50, fy = photo?.focalY != null ? Number(photo.focalY) : 50, zoom = photo?.zoom != null ? Number(photo.zoom) : 1;
+        return `<button type="button" data-jump-cat="${escapeHtml(category)}" class="group relative aspect-[4/3] overflow-hidden rounded-sm bg-card border border-subtle text-left"><img src="${escapeHtml(image)}" style="object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;--thumb-zoom:${zoom};" alt="${escapeHtml(category)} collection" class="w-full h-full object-cover img-zoom" /><div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6"><span class="text-[10px] uppercase tracking-[0.24em] text-[#C8A97E]">Collection ${String(index + 1).padStart(2, '0')}</span><h3 class="font-serif text-2xl text-white mt-0.5">${escapeHtml(category)}</h3></div></button>`;
       }).join('');
       container.querySelectorAll('[data-jump-cat]').forEach((b) => b.addEventListener('click', () => { setPortfolioCategory(b.dataset.jumpCat); document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' }); }));
     }
@@ -615,8 +616,8 @@
         const fy = p.focalY != null ? Number(p.focalY) : 50;
         const tz = p.zoom != null ? Number(p.zoom) : 1;
         return `
-        <figure class="group relative break-inside-avoid rounded-none overflow-hidden bg-card border border-subtle hover:border-strong cursor-pointer shadow-lg transition-all" data-portfolio-idx="${idx}">
-          <img src="${escapeHtml(p.image)}" style="object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;--thumb-zoom:${tz};" onerror="this.src='https://placehold.co/800x600/181818/C8A97E?text=Portfolio+Frame'" alt="${escapeHtml(p.title)}" class="w-full h-auto block img-zoom" loading="lazy" />
+        <figure class="group relative aspect-[4/3] break-inside-avoid rounded-none overflow-hidden bg-card border border-subtle hover:border-strong cursor-pointer shadow-lg transition-all" data-portfolio-idx="${idx}">
+          <img src="${escapeHtml(p.image)}" style="object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;--thumb-zoom:${tz};" onerror="this.src='https://placehold.co/800x600/181818/C8A97E?text=Portfolio+Frame'" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover block img-zoom" loading="lazy" />
           <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
             <button type="button" data-like-id="${escapeHtml(p.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-sm text-white text-[11px] font-medium" aria-label="Like photograph">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${liked ? '#ef4444' : 'none'}" stroke="${liked ? '#ef4444' : 'currentColor'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
