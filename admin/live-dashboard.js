@@ -46,6 +46,7 @@
    const data=await response.json();
    count.textContent=String(data.active||0);areas.replaceChildren();events.replaceChildren();
    renderMap(data.map);
+   window.StudioVisitorPreview?.update(data.map);
    const entries=Object.entries(data.areas||{}).sort((a,b)=>b[1]-a[1]);
    if(entries.length)entries.forEach(([name,n])=>row(areas,name,n));else row(areas,'No active visitors right now.');
    if(data.events?.length)data.events.forEach(e=>{

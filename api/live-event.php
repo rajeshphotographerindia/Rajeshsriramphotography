@@ -39,7 +39,10 @@ else {
     if ($device === 'desktop' && isset($input['x'], $input['y']) && is_numeric($input['x']) && is_numeric($input['y'])) {
         $point = ['area'=>$pointArea, 'x'=>$percent($input['x']), 'y'=>$percent($input['y'])];
     }
-    $active[$id] = ['page'=>$page, 'area'=>$area, 'seen'=>$now, 'device'=>$device, 'progress'=>$percent($input['progress'] ?? 0), 'point'=>$point];
+    $photo = (string)($input['photo'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $photo)) $photo = '';
+    $category = isset($input['category']) && is_numeric($input['category']) ? max(-1, min(999, (int)$input['category'])) : -1;
+    $active[$id] = ['page'=>$page, 'area'=>$area, 'seen'=>$now, 'device'=>$device, 'progress'=>$percent($input['progress'] ?? 0), 'point'=>$point, 'photo'=>$photo, 'category'=>$category];
 }
 if (!in_array($type, ['heartbeat','leave'], true)) {
     $events[] = ['time'=>$now, 'type'=>$type, 'key'=>$key, 'page'=>$page];

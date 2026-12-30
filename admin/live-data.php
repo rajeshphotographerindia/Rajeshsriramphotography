@@ -30,7 +30,9 @@ foreach (($data['active'] ?? []) as $tab => $item) {
         'area'=>$item['area'] ?? 'home',
         'device'=>$item['device'] ?? 'desktop',
         'progress'=>(int)($item['progress'] ?? 0),
-        'point'=>$item['point'] ?? null
+        'point'=>$item['point'] ?? null,
+        'page'=>$item['page'] ?? 'portfolio',
+        'photo'=>$item['photo'] ?? ''
     ];
     $name = $areas[$item['area'] ?? ''] ?? 'Website';
     $byArea[$name] = ($byArea[$name] ?? 0) + 1;

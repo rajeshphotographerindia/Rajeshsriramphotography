@@ -63,6 +63,14 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
   <div id="visitorMap" class="map-list"></div>
   <p id="mapStatus" class="map-empty">Waiting for activity…</p>
  </details>
+ <details class="map-details" open>
+  <summary>Live page preview</summary>
+  <p class="muted">Choose an active visitor to follow the website section and open photograph. The layout is recreated in this preview and may differ from their screen.</p>
+  <label for="previewVisitor">Active visitor</label>
+  <select id="previewVisitor" disabled style="margin:8px;padding:8px;background:#222;color:#eee;border:1px solid #555;border-radius:6px"></select>
+  <p id="visitorPreviewStatus" class="muted">No active visitor selected.</p>
+  <iframe id="visitorPreviewFrame" title="Live website page preview" tabindex="-1" hidden style="width:100%;height:440px;border:1px solid #514431;border-radius:9px;background:#101010;pointer-events:none"></iframe>
+ </details>
  <p class="muted">Refreshes every 4 seconds. Active tabs are approximate and expire after 25 seconds without an update. Recent activity covers the last 10 minutes.</p>
 </section>
 <section class="stats">
@@ -80,4 +88,4 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
 <div class="card"><h2>Sections reached</h2><?php report_rows($totals['section'] ?? [], $sections); ?></div>
 <div class="card"><h2>Visitor actions</h2><?php report_rows($totals['action'] ?? [], $actions); ?></div>
 </section><p class="muted">Counts are approximate. Visits use a browser-tab marker. Visible time uses pages that report their duration. Payment link clicks do not confirm a purchase. This report does not identify individual visitors.</p>
-</main><script src="live-dashboard.js?v=4"></script></body></html>
+</main><script src="visitor-preview.js?v=1"></script><script src="live-dashboard.js?v=5"></script></body></html>

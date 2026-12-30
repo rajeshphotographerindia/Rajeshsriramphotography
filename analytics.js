@@ -1,7 +1,11 @@
 (()=>{
+ if(window.parent!==window && new URLSearchParams(location.search).get('studio_preview')==='1')return;
+
+
+
  const page=location.pathname.endsWith('cart.html')?'cart':location.pathname.endsWith('digital-products.html')?'presets':(location.pathname.endsWith('/')||location.pathname.endsWith('index.html'))?'portfolio':'';
  if(!page||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
- let tab='',area=page==='portfolio'?'home':page;
+ let tab='',area=page==='portfolio'?'home':page,openPhoto='',openCategory=-1;
  let device=matchMedia('(pointer: coarse)').matches?'mobile':'desktop',pointer=null;
  const validAreas=['home','collections','portfolio','stories','reviews','instagram','about','cart','presets'];
  const clampPercent=n=>Math.max(0,Math.min(100,Math.round(n/5)*5));
@@ -32,14 +36,18 @@
   const body=JSON.stringify(data);
   try{
    if(navigator.sendBeacon&&navigator.sendBeacon(url,new Blob([body],{type:'application/json'})))return;
-   fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
+   fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{
+
+ });
   }catch(_){}
  }
  function live(type,key=''){
   if(!tab||(!['leave'].includes(type)&&document.hidden))return;
-  const data={tab,page,area,type,key,...mapPosition()};
+  const data={tab,page,area,type,key,photo:openPhoto,category:openCategory,...mapPosition()};
   if(type==='leave'){send('api/live-event.php',data);return}
-  fetch('api/live-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,cache:'no-store'}).catch(()=>{});
+  fetch('api/live-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,cache:'no-store'}).catch(()=>{
+
+ });
  }
  function track(type,key,seconds){
   send('api/analytics-event.php',{type,key,seconds});
@@ -53,7 +61,7 @@
    const data=await r.json();return data.ok?'Live signal sent successfully.':'Live signal was not confirmed.';
   }catch(_){return 'Live signal could not reach the server.'}
  }
- window.StudioAnalytics={track,testLive};
+ window.StudioAnalytics={track,testLive,setPhoto(id){openPhoto=String(id||'');live('heartbeat')},setCategory(index){openCategory=index;live('heartbeat')}};
  track('pageview',page);
  let first=true;
  try{first=!sessionStorage.getItem('studio_visit_seen');sessionStorage.setItem('studio_visit_seen','1')}catch(_){}
