@@ -485,8 +485,21 @@
         }
       } catch (_) {}
       renderAll();
+      refreshInstagramFeed();
     }
 
+    async function refreshInstagramFeed() {
+      try {
+        const response = await fetch('api/instagram-feed.php', { cache: 'no-store' });
+        if (!response.ok) return;
+        const feed = await response.json();
+        if (feed.connected && Array.isArray(feed.posts) && feed.posts.length) {
+          state.site.instagram = feed.posts;
+          renderInstagram();
+        }
+      } catch (_) {}
+    }
+    setInterval(refreshInstagramFeed, 900000);
     try {
       const ch = new BroadcastChannel('rajesh_studio_sync');
       ch.onmessage = (e) => { if (e.data && e.data.type === 'STUDIO_UPDATED') loadFromSharedDB(); };
