@@ -839,13 +839,31 @@
 
     window.addEventListener('DOMContentLoaded', () => { bindEvents(); loadFromSharedDB(); loadLikes(); });
   </script>
-<script src="analytics.js?v=4"></script><script>
+<script>
+window.studioActivityBoot={loadFailed:false,runtimeFailed:false};
+window.addEventListener('error',function(e){
+ if((e.filename||'').includes('analytics.js'))window.studioActivityBoot.runtimeFailed=true;
+});
+</script>
+<script src="analytics.js?v=5" onerror="window.studioActivityBoot.loadFailed=true"></script><script>
 if(new URLSearchParams(location.search).get('live_test')==='1'){
  const box=document.createElement('div');
  box.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:#191919;color:#e3c592;border:1px solid #806744;padding:12px 16px;border-radius:9px;font:14px system-ui;max-width:340px';
  box.textContent='Live visitor test: checking…';document.body.append(box);
  if(window.StudioAnalytics?.testLive)window.StudioAnalytics.testLive().then(t=>box.textContent='Live visitor test: '+t);
- else box.textContent='Live visitor test: analytics script did not start, or browser tracking preference is enabled.';
+ else (async()=>{
+  if(navigator.doNotTrack==='1'||window.doNotTrack==='1'){
+   box.textContent='Live visitor test: browser Do Not Track is enabled. Tracking is intentionally off.';return;
+  }
+  if(window.studioActivityBoot.runtimeFailed){box.textContent='Live visitor test: analytics script encountered a browser error.';return}
+  try{
+   const response=await fetch('analytics.js?v=5',{cache:'no-store'});
+   if(!response.ok){box.textContent='Live visitor test: analytics script returned HTTP '+response.status+'.';return}
+   const body=await response.text();
+   if(/^\s*</.test(body)){box.textContent='Live visitor test: hosting returned a web page instead of the analytics script.';return}
+   box.textContent='Live visitor test: script was delivered but did not initialize. Page: '+location.pathname;
+  }catch(_){box.textContent='Live visitor test: browser or network blocked the analytics script.'}
+ })();
 }
 </script></body>
 </html>
