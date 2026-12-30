@@ -847,7 +847,7 @@ window.addEventListener('error',function(e){
  if((e.filename||'').includes('analytics.js'))window.studioActivityBoot.runtimeFailed=true;
 });
 </script>
-<script src="analytics.js?v=6" onerror="window.studioActivityBoot.loadFailed=true"></script><script>
+<script src="analytics.js?v=7" onerror="window.studioActivityBoot.loadFailed=true"></script><script>
 if(new URLSearchParams(location.search).get('live_test')==='1'){
  const box=document.createElement('div');
  box.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:#191919;color:#e3c592;border:1px solid #806744;padding:12px 16px;border-radius:9px;font:14px system-ui;max-width:340px';
@@ -859,7 +859,7 @@ if(new URLSearchParams(location.search).get('live_test')==='1'){
   }
   if(window.studioActivityBoot.runtimeFailed){box.textContent='Live visitor test: analytics script encountered a browser error.';return}
   try{
-   const response=await fetch('analytics.js?v=6',{cache:'no-store'});
+   const response=await fetch('analytics.js?v=7',{cache:'no-store'});
    if(!response.ok){box.textContent='Live visitor test: analytics script returned HTTP '+response.status+'.';return}
    const body=await response.text();
    if(/^\s*</.test(body)){box.textContent='Live visitor test: hosting returned a web page instead of the analytics script.';return}

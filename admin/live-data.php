@@ -32,7 +32,9 @@ foreach (($data['active'] ?? []) as $tab => $item) {
         'progress'=>(int)($item['progress'] ?? 0),
         'point'=>$item['point'] ?? null,
         'page'=>$item['page'] ?? 'portfolio',
-        'photo'=>$item['photo'] ?? ''
+        'photo'=>$item['photo'] ?? '',
+        'photoTitle'=>$photos[$item['photo'] ?? ''] ?? '',
+        'category'=>(int)($item['category'] ?? -1)
     ];
     $name = $areas[$item['area'] ?? ''] ?? 'Website';
     $byArea[$name] = ($byArea[$name] ?? 0) + 1;
@@ -44,6 +46,7 @@ foreach (array_reverse($data['events'] ?? []) as $item) {
     if ($type === 'enter') $label = 'Opened ' . ($pages[$page] ?? 'website');
     elseif ($type === 'section') $label = 'Viewed ' . ($areas[$key] ?? 'section');
     elseif ($type === 'photo') $label = 'Opened photo: ' . ($photos[$key] ?? $key);
+    elseif ($type === 'photo_menu') $label = 'Opened photo context menu: ' . ($photos[$key] ?? $key);
     elseif ($type === 'collection') $label = 'Selected collection: ' . ($categories[(int)$key] ?? ('Collection ' . $key));
     elseif ($type === 'action') $label = $actions[$key] ?? 'Visitor action';
     else continue;

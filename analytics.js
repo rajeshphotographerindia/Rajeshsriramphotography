@@ -51,7 +51,7 @@
  }
  function track(type,key,seconds){
   send('api/analytics-event.php',{type,key,seconds});
-  if(['section','photo','collection','action'].includes(type))live(type,key);
+  if(['section','photo','photo_menu','collection','action'].includes(type))live(type,key);
  }
  async function testLive(){
   if(!tab)return 'Browser could not start a live tab marker.';
@@ -71,6 +71,13 @@
   track('visit',source);
  }
  live('enter');
+ document.addEventListener('contextmenu',e=>{
+  const image=e.target.closest?.('img');
+  if(!image)return;
+  const card=image.closest('[data-portfolio-idx]');
+  const id=image.id==='lightboxImg'?openPhoto:card&&typeof getLightboxItems==='function'?getLightboxItems()[Number(card.dataset.portfolioIdx)]?.id:'';
+  if(id)live('photo_menu',String(id));
+ });
  setInterval(()=>live('heartbeat'),4000);
  document.addEventListener('click',e=>{
   const link=e.target.closest?.('a');if(!link)return;

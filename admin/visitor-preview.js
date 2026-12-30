@@ -20,7 +20,7 @@
   if(visitor.page!=='portfolio'){
    frame.hidden=true;status.textContent=(pages[visitor.page]||'Website')+' is open. Private cart contents are not shared.';return;
   }
-  frame.hidden=false;status.textContent='Following the selected visitor’s section and open photo.';
+  frame.hidden=false;status.textContent=visitor.photoTitle?'Currently viewing photo: '+visitor.photoTitle:'Following website section: '+(visitor.area||'home')+'. No photo is open.';
   if(!frame.getAttribute('src')){loaded=false;frame.src='../index.html?studio_preview=1';return}
   if(loaded)frame.contentWindow.postMessage({type:'STUDIO_VISITOR_VIEW',view:{area:visitor.area,progress:visitor.progress,photo:visitor.photo,category:visitor.category}},location.origin);
  }

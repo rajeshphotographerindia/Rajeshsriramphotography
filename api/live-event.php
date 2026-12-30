@@ -15,7 +15,7 @@ $actions = ['instagram','cart_add','cart_remove','checkout'];
 $valid = in_array($type, ['heartbeat','enter','leave'], true)
     || ($type === 'section' && in_array($key, $areas, true))
     || ($type === 'action' && in_array($key, $actions, true))
-    || ($type === 'photo' && preg_match('/^[A-Za-z0-9_-]{1,80}$/', $key))
+    || (in_array($type, ['photo','photo_menu'], true) && preg_match('/^[A-Za-z0-9_-]{1,80}$/', $key))
     || ($type === 'collection' && preg_match('/^[0-9]{1,3}$/', $key));
 if (!preg_match('/^[a-f0-9]{32}$/', $id) || !in_array($page, $pages, true) || !in_array($area, $areas, true) || !$valid) {
     http_response_code(400); exit;
