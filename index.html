@@ -839,5 +839,13 @@
 
     window.addEventListener('DOMContentLoaded', () => { bindEvents(); loadFromSharedDB(); loadLikes(); });
   </script>
-<script src="analytics.js?v=3"></script></body>
+<script src="analytics.js?v=4"></script><script>
+if(new URLSearchParams(location.search).get('live_test')==='1'){
+ const box=document.createElement('div');
+ box.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:#191919;color:#e3c592;border:1px solid #806744;padding:12px 16px;border-radius:9px;font:14px system-ui;max-width:340px';
+ box.textContent='Live visitor test: checking…';document.body.append(box);
+ if(window.StudioAnalytics?.testLive)window.StudioAnalytics.testLive().then(t=>box.textContent='Live visitor test: '+t);
+ else box.textContent='Live visitor test: analytics script did not start, or browser tracking preference is enabled.';
+}
+</script></body>
 </html>

@@ -60,5 +60,25 @@
   }catch(_){status.textContent='Live activity could not refresh. Retrying automatically.'}
   finally{busy=false}
  }
+ const test=document.getElementById('testLive'),testResult=document.getElementById('testLiveResult');
+ if(test&&testResult)test.onclick=async()=>{
+  test.disabled=true;testResult.textContent='Testing…';
+  let tab='';
+  try{
+   const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);tab=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   const payload={tab,page:'portfolio',area:'home',device:'desktop',progress:0,type:'heartbeat'};
+   const write=await fetch('../api/live-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   if(!write.ok){testResult.textContent='Signal could not be saved (HTTP '+write.status+').';return}
+   const ack=await write.json();if(!ack.ok){testResult.textContent='The live endpoint did not confirm the signal.';return}
+   const read=await fetch('live-data.php',{cache:'no-store'});
+   if(!read.ok){testResult.textContent='Dashboard read failed (HTTP '+read.status+').';return}
+   const data=await read.json();
+   testResult.textContent=Array.isArray(data.map)&&data.map.some(x=>x.tab===tab)?'Server connection passed.':'Signal was saved but did not appear in the dashboard.';
+  }catch(_){testResult.textContent='Connection test failed. The live endpoint did not return a valid response.'}
+  finally{
+   if(tab){try{await fetch('../api/live-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tab,page:'portfolio',area:'home',type:'leave'}),keepalive:true})}catch(_){}}
+   test.disabled=false;refresh();
+  }
+ };
  refresh();setInterval(refresh,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();

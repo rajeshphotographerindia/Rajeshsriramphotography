@@ -20,4 +20,4 @@ function render(){
  const copy=document.getElementById('copyOrder');if(copy)copy.onclick=async()=>{const message='Hello, I would like to enquire about these fine-art prints:\n'+prints.map(x=>'- '+x.p.title).join('\n');try{await navigator.clipboard.writeText(message);notice.textContent='Enquiry copied. Open Instagram and paste it into a message to the studio.'}catch(_){notice.textContent='Please message the studio with these print titles: '+prints.map(x=>x.p.title).join(', ')}};
 }
 (async()=>{try{data=await Store.loadData();const photo=new URLSearchParams(location.search).get('photo');if(photo){if(resolve({type:'print',id:photo})){Store.add('print',photo);notice.textContent='Print added to your cart.'}history.replaceState(null,'','cart.html')}render()}catch(_){root.innerHTML='<div class="empty">Your cart could not load. Please refresh to try again.</div>'}})();
-</script><script src="analytics.js?v=3"></script></body></html>
+</script><script src="analytics.js?v=4"></script></body></html>

@@ -37,13 +37,23 @@
  }
  function live(type,key=''){
   if(!tab||(!['leave'].includes(type)&&document.hidden))return;
-  send('api/live-event.php',{tab,page,area,type,key,...mapPosition()});
+  const data={tab,page,area,type,key,...mapPosition()};
+  if(type==='leave'){send('api/live-event.php',data);return}
+  fetch('api/live-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,cache:'no-store'}).catch(()=>{});
  }
  function track(type,key,seconds){
   send('api/analytics-event.php',{type,key,seconds});
   if(['section','photo','collection','action'].includes(type))live(type,key);
  }
- window.StudioAnalytics={track};
+ async function testLive(){
+  if(!tab)return 'Browser could not start a live tab marker.';
+  try{
+   const r=await fetch('api/live-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tab,page,area,type:'heartbeat',key:'',...mapPosition()}),cache:'no-store'});
+   if(!r.ok)return 'Live signal failed (HTTP '+r.status+').';
+   const data=await r.json();return data.ok?'Live signal sent successfully.':'Live signal was not confirmed.';
+  }catch(_){return 'Live signal could not reach the server.'}
+ }
+ window.StudioAnalytics={track,testLive};
  track('pageview',page);
  let first=true;
  try{first=!sessionStorage.getItem('studio_visit_seen');sessionStorage.setItem('studio_visit_seen','1')}catch(_){}
