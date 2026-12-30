@@ -2,6 +2,31 @@
  const page=location.pathname.endsWith('cart.html')?'cart':location.pathname.endsWith('digital-products.html')?'presets':(location.pathname.endsWith('/')||location.pathname.endsWith('index.html'))?'portfolio':'';
  if(!page||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
  let tab='',area=page==='portfolio'?'home':page;
+ let device=matchMedia('(pointer: coarse)').matches?'mobile':'desktop',pointer=null;
+ const validAreas=['home','collections','portfolio','stories','reviews','instagram','about','cart','presets'];
+ const clampPercent=n=>Math.max(0,Math.min(100,Math.round(n/5)*5));
+ function sectionElement(name){return document.getElementById(name==='home'?'top':name)}
+ function progressFor(name){
+  const el=sectionElement(name);
+  if(!el){const max=document.documentElement.scrollHeight-innerHeight;return max>0?clampPercent(scrollY/max*100):0}
+  const r=el.getBoundingClientRect();return clampPercent((innerHeight*.35-r.top)/Math.max(r.height,1)*100);
+ }
+ function mapPosition(){
+  let position={device,progress:progressFor(area)};
+  if(device!=='desktop'||!pointer||Date.now()-pointer.time>12000)return position;
+  const target=document.elementFromPoint(pointer.x,pointer.y);
+  const section=target?.closest('section[id]');
+  let pointArea=section?.id==='top'?'home':section?.id;
+  if(!validAreas.includes(pointArea))pointArea=area;
+  const el=sectionElement(pointArea);
+  const r=el?el.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight};
+  return {...position,pointArea,x:clampPercent((pointer.x-r.left)/Math.max(r.width,1)*100),y:clampPercent((pointer.y-r.top)/Math.max(r.height,1)*100)};
+ }
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'||e.pointerType==='pen'){device='desktop';pointer={x:e.clientX,y:e.clientY,time:Date.now()}}
+  else if(e.pointerType==='touch'){device='mobile';pointer=null}
+ },{passive:true});
+ document.addEventListener('pointerleave',()=>{pointer=null},{passive:true});
  try{const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);tab=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}catch(_){}
  function send(url,data){
   const body=JSON.stringify(data);
@@ -12,7 +37,7 @@
  }
  function live(type,key=''){
   if(!tab||(!['leave'].includes(type)&&document.hidden))return;
-  send('api/live-event.php',{tab,page,area,type,key});
+  send('api/live-event.php',{tab,page,area,type,key,...mapPosition()});
  }
  function track(type,key,seconds){
   send('api/analytics-event.php',{type,key,seconds});
@@ -28,7 +53,7 @@
   track('visit',source);
  }
  live('enter');
- setInterval(()=>live('heartbeat'),15000);
+ setInterval(()=>live('heartbeat'),4000);
  document.addEventListener('click',e=>{
   const link=e.target.closest?.('a');if(!link)return;
   try{const host=new URL(link.href,location.href).hostname;if(host==='instagram.com'||host.endsWith('.instagram.com'))track('action','instagram')}catch(_){}

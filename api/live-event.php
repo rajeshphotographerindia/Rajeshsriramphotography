@@ -28,10 +28,19 @@ $data = json_decode(stream_get_contents($file), true);
 if (!is_array($data)) $data = [];
 $now = time();
 $active = $data['active'] ?? [];
-foreach ($active as $tab => $item) if (($item['seen'] ?? 0) < $now - 45) unset($active[$tab]);
+foreach ($active as $tab => $item) if (($item['seen'] ?? 0) < $now - 25) unset($active[$tab]);
 $events = array_values(array_filter($data['events'] ?? [], function ($item) use ($now) { return ($item['time'] ?? 0) >= $now - 600; }));
 if ($type === 'leave') unset($active[$id]);
-else $active[$id] = ['page'=>$page, 'area'=>$area, 'seen'=>$now];
+else {
+    $device = ($input['device'] ?? '') === 'mobile' ? 'mobile' : 'desktop';
+    $pointArea = in_array(($input['pointArea'] ?? ''), $areas, true) ? $input['pointArea'] : $area;
+    $percent = function ($value) { return max(0, min(100, (int)(round((float)$value / 5) * 5))); };
+    $point = null;
+    if ($device === 'desktop' && isset($input['x'], $input['y']) && is_numeric($input['x']) && is_numeric($input['y'])) {
+        $point = ['area'=>$pointArea, 'x'=>$percent($input['x']), 'y'=>$percent($input['y'])];
+    }
+    $active[$id] = ['page'=>$page, 'area'=>$area, 'seen'=>$now, 'device'=>$device, 'progress'=>$percent($input['progress'] ?? 0), 'point'=>$point];
+}
 if (!in_array($type, ['heartbeat','leave'], true)) {
     $events[] = ['time'=>$now, 'type'=>$type, 'key'=>$key, 'page'=>$page];
     $events = array_slice($events, -50);

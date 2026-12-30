@@ -21,10 +21,17 @@ $categories = array_values($site['categories'] ?? []);
 $pages = ['portfolio'=>'Portfolio homepage','cart'=>'Cart','presets'=>'Presets & Actions'];
 $areas = ['home'=>'Home','collections'=>'Collections','portfolio'=>'Portfolio','stories'=>'Stories','reviews'=>'Testimonials','instagram'=>'Instagram Journal','about'=>'About','cart'=>'Cart','presets'=>'Presets & Actions'];
 $actions = ['instagram'=>'Opened Instagram','cart_add'=>'Added to cart','cart_remove'=>'Removed from cart','checkout'=>'Opened payment link'];
-$now = time(); $count = 0; $byArea = [];
-foreach (($data['active'] ?? []) as $item) {
-    if (($item['seen'] ?? 0) < $now - 45) continue;
+$now = time(); $count = 0; $byArea = []; $map = [];
+foreach (($data['active'] ?? []) as $tab => $item) {
+    if (($item['seen'] ?? 0) < $now - 25) continue;
     $count++;
+    $map[] = [
+        'tab'=>(string)$tab,
+        'area'=>$item['area'] ?? 'home',
+        'device'=>$item['device'] ?? 'desktop',
+        'progress'=>(int)($item['progress'] ?? 0),
+        'point'=>$item['point'] ?? null
+    ];
     $name = $areas[$item['area'] ?? ''] ?? 'Website';
     $byArea[$name] = ($byArea[$name] ?? 0) + 1;
 }
@@ -41,4 +48,4 @@ foreach (array_reverse($data['events'] ?? []) as $item) {
     $events[] = ['time'=>(int)$item['time'], 'label'=>$label];
     if (count($events) >= 30) break;
 }
-echo json_encode(['active'=>$count,'areas'=>$byArea,'events'=>$events,'updated'=>$now], JSON_UNESCAPED_UNICODE);
+echo json_encode(['active'=>$count,'areas'=>$byArea,'events'=>$events,'map'=>$map,'updated'=>$now], JSON_UNESCAPED_UNICODE);
