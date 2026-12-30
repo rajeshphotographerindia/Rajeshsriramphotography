@@ -46,6 +46,6 @@ if (!in_array($type, ['heartbeat','leave'], true)) {
     $events = array_slice($events, -50);
 }
 rewind($file); ftruncate($file, 0);
-fwrite($file, json_encode(['active'=>$active, 'events'=>$events]));
+fwrite($file, json_encode(['active'=>$active, 'events'=>$events, 'lastSignal'=>$now]));
 fflush($file); flock($file, LOCK_UN); fclose($file);
 echo '{"ok":true}';

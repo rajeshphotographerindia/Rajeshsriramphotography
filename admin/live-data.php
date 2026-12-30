@@ -48,4 +48,4 @@ foreach (array_reverse($data['events'] ?? []) as $item) {
     $events[] = ['time'=>(int)$item['time'], 'label'=>$label];
     if (count($events) >= 30) break;
 }
-echo json_encode(['active'=>$count,'areas'=>$byArea,'events'=>$events,'map'=>$map,'updated'=>$now], JSON_UNESCAPED_UNICODE);
+echo json_encode(['active'=>$count,'areas'=>$byArea,'events'=>$events,'map'=>$map,'lastSignal'=>($data['lastSignal'] ?? null),'updated'=>$now], JSON_UNESCAPED_UNICODE);

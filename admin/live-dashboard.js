@@ -52,6 +52,10 @@
     const time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(e.time*1000));
     row(events,e.label,time);
    });else row(events,'No recent activity yet.');
+   if(!data.active){
+    const last=data.lastSignal?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(data.lastSignal*1000)):'none yet';
+    status.textContent='No active tabs · Last visitor signal: '+last;return;
+   }
    status.textContent='Updated '+new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())+' IST';
   }catch(_){status.textContent='Live activity could not refresh. Retrying automatically.'}
   finally{busy=false}

@@ -79,4 +79,4 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
 <div class="card"><h2>Sections reached</h2><?php report_rows($totals['section'] ?? [], $sections); ?></div>
 <div class="card"><h2>Visitor actions</h2><?php report_rows($totals['action'] ?? [], $actions); ?></div>
 </section><p class="muted">Counts are approximate. Visits use a browser-tab marker. Visible time uses pages that report their duration. Payment link clicks do not confirm a purchase. This report does not identify individual visitors.</p>
-</main><script src="live-dashboard.js"></script></body></html>
+</main><script src="live-dashboard.js?v=3"></script></body></html>
