@@ -1,12 +1,22 @@
 (()=>{
  const page=location.pathname.endsWith('cart.html')?'cart':location.pathname.endsWith('digital-products.html')?'presets':(location.pathname.endsWith('/')||location.pathname.endsWith('index.html'))?'portfolio':'';
  if(!page||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
- function track(type,key,seconds){
-  const body=JSON.stringify({type,key,seconds});
+ let tab='',area=page==='portfolio'?'home':page;
+ try{const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);tab=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}catch(_){}
+ function send(url,data){
+  const body=JSON.stringify(data);
   try{
-   if(navigator.sendBeacon&&navigator.sendBeacon('api/analytics-event.php',new Blob([body],{type:'application/json'})))return;
-   fetch('api/analytics-event.php',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
+   if(navigator.sendBeacon&&navigator.sendBeacon(url,new Blob([body],{type:'application/json'})))return;
+   fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
   }catch(_){}
+ }
+ function live(type,key=''){
+  if(!tab||(!['leave'].includes(type)&&document.hidden))return;
+  send('api/live-event.php',{tab,page,area,type,key});
+ }
+ function track(type,key,seconds){
+  send('api/analytics-event.php',{type,key,seconds});
+  if(['section','photo','collection','action'].includes(type))live(type,key);
  }
  window.StudioAnalytics={track};
  track('pageview',page);
@@ -17,21 +27,31 @@
   const source=!host?'direct':/(^|\.)instagram\.com$/.test(host)?'instagram':/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|yahoo\.[a-z.]+)$/.test(host)?'search':'other';
   track('visit',source);
  }
+ live('enter');
+ setInterval(()=>live('heartbeat'),15000);
  document.addEventListener('click',e=>{
-  const link=e.target.closest?.('a');
-  if(!link)return;
+  const link=e.target.closest?.('a');if(!link)return;
   try{const host=new URL(link.href,location.href).hostname;if(host==='instagram.com'||host.endsWith('.instagram.com'))track('action','instagram')}catch(_){}
   if(link.hasAttribute('data-analytics-checkout'))track('action','checkout');
  });
  let active=document.hidden?0:Date.now(),elapsed=0,sent=false;
  function pause(){if(active){elapsed+=Date.now()-active;active=0}}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(!sent&&!active)active=Date.now()});
- window.addEventListener('pagehide',()=>{if(sent)return;pause();sent=true;track('time',page,Math.round(elapsed/1000))});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){pause();live('leave')}
+  else{if(!sent&&!active)active=Date.now();live('enter')}
+ });
+ window.addEventListener('pagehide',()=>{live('leave');if(sent)return;pause();sent=true;track('time',page,Math.round(elapsed/1000))});
+ window.addEventListener('pageshow',e=>{if(e.persisted){sent=false;elapsed=0;active=document.hidden?0:Date.now();live('enter')}});
  if(page==='portfolio'&&'IntersectionObserver' in window){
   const seen=new Set();
   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-   if(entry.isIntersecting&&!seen.has(entry.target.id)){seen.add(entry.target.id);track('section',entry.target.id);observer.unobserve(entry.target)}
+   if(entry.isIntersecting&&!seen.has(entry.target.id)){seen.add(entry.target.id);track('section',entry.target.id)}
   }),{rootMargin:'-15% 0px -45% 0px'});
   ['collections','portfolio','stories','reviews','instagram','about'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.classList.contains('hidden'))observer.observe(el)});
+  const areaObserver=new IntersectionObserver(entries=>{
+   const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>Math.abs(a.boundingClientRect.top)-Math.abs(b.boundingClientRect.top));
+   if(visible.length){const next=visible[0].target.id==='top'?'home':visible[0].target.id;if(next!==area){area=next;live('heartbeat')}}
+  },{rootMargin:'-20% 0px -65% 0px'});
+  ['top','collections','portfolio','stories','reviews','instagram','about'].forEach(id=>{const el=document.getElementById(id);if(el)areaObserver.observe(el)});
  }
 })();

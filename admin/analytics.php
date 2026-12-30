@@ -44,8 +44,18 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Analytics</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f3ed;font:14px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:30px 20px 65px}a{color:#c8a97e;text-decoration:none}a:hover{text-decoration:underline}.top,.ranges,.metric-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(32px,5vw,52px);margin:10px 0}h2{font-size:23px;margin:0 0 12px}.eyebrow{color:#c8a97e;text-transform:uppercase;letter-spacing:.2em;font-size:10px}.muted{color:#aaa69d}.ranges a{border:1px solid #444;border-radius:24px;padding:7px 14px}.ranges a.active{background:#c8a97e;color:#17130d}.stats,.reports{display:grid;gap:16px;margin:22px 0}.stats{grid-template-columns:repeat(4,1fr)}.reports{grid-template-columns:repeat(2,minmax(0,1fr))}.card{background:#191919;border:1px solid #333;border-radius:14px;padding:20px}.number{font:500 32px Georgia,serif;margin:6px 0;color:#e3c592}.metric-row{padding:9px 0;border-bottom:1px solid #303030}.metric-row:last-child{border:0}.chart{display:flex;align-items:end;gap:4px;height:150px;padding-top:10px}.bar{flex:1;min-width:2px;background:#c8a97e;border-radius:4px 4px 0 0;min-height:2px}.chart-labels{display:flex;justify-content:space-between;color:#aaa69d;font-size:11px;margin-top:8px}.wide{grid-column:1/-1}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.reports{grid-template-columns:1fr}.card{padding:15px}}
+ .live-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8fc8a1;margin-right:7px}.live-grid{display:grid;grid-template-columns:1fr 2fr;gap:18px;margin-top:16px}.live-grid .card{background:#151515}.live-grid h3{margin:0 0 8px;font:500 18px Georgia,serif}.live-grid .metric-row{font-size:13px}@media(max-width:700px){.live-grid{grid-template-columns:1fr}}
 </style></head><body><main><div class="top"><a href="index.php">← Studio dashboard</a><div class="ranges"><a class="<?= $days===7?'active':'' ?>" href="?range=7">7 days</a><a class="<?= $days===30?'active':'' ?>" href="?range=30">30 days</a></div></div>
 <p class="eyebrow">Studio insights</p><h1>Website analytics</h1><p class="muted">Activity recorded over the last <?= $days ?> days · India time. Reports begin after this feature is published.</p>
+<section class="card" aria-label="Live visitor activity">
+ <div class="live-head"><h2><span class="live-dot"></span>Live activity</h2><span id="liveStatus" class="muted">Connecting…</span></div>
+ <div class="muted">Active browser tabs</div><div class="number" id="liveCount">—</div>
+ <div class="live-grid">
+  <div class="card"><h3>Currently viewing</h3><div id="liveAreas"></div></div>
+  <div class="card"><h3>Recent activity</h3><div id="liveEvents"></div></div>
+ </div>
+ <p class="muted">Refreshes every 15 seconds. Active tabs are approximate and expire after 45 seconds without an update. Recent activity covers the last 10 minutes.</p>
+</section>
 <section class="stats">
 <div class="card"><div class="muted">Page views</div><div class="number"><?= number_format($views) ?></div></div>
 <div class="card"><div class="muted">Visits (approx.)</div><div class="number"><?= number_format($visits) ?></div></div>
@@ -61,4 +71,4 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
 <div class="card"><h2>Sections reached</h2><?php report_rows($totals['section'] ?? [], $sections); ?></div>
 <div class="card"><h2>Visitor actions</h2><?php report_rows($totals['action'] ?? [], $actions); ?></div>
 </section><p class="muted">Counts are approximate. Visits use a browser-tab marker. Visible time uses pages that report their duration. Payment link clicks do not confirm a purchase. This report does not identify individual visitors.</p>
-</main></body></html>
+</main><script src="live-dashboard.js"></script></body></html>
