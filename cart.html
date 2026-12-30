@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cart | Rajesh Sriram Photography</title><link rel="stylesheet" href="store.css"></head>
 <body><div class="wrap"><header class="top"><a class="brand" href="index.html">RAJESH SRIRAM PHOTOGRAPHY</a><nav class="nav"><a href="index.html">Portfolio</a><a href="digital-products.html">Presets &amp; Actions</a></nav></header>
 <main><section class="hero"><div class="eyebrow">Your selection</div><h1>Shopping cart.</h1><p class="muted">Review your selected prints and digital products before continuing.</p></section>
@@ -16,8 +16,8 @@ function render(){
  root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{Store.remove(b.dataset.remove);render()});
  const products=entries.filter(x=>x.item.type==='product');
  const prints=entries.filter(x=>x.item.type==='print');
- checkout.innerHTML=entries.length?'<h2>Continue your order</h2><p class="muted">Digital products with a payment link can be paid for individually. Print sizes and delivery are arranged with the studio.</p>'+products.map(({p})=>'<p>'+Store.esc(p.title)+' · '+(Store.link(p.checkoutUrl)?'<a class="button" target="_blank" rel="noopener noreferrer" href="'+Store.esc(Store.link(p.checkoutUrl))+'">Continue to payment</a>':'<span class="muted">Payment link coming soon</span>')+'</p>').join('')+(prints.length?'<button id="copyOrder">Copy print enquiry</button> <a class="button secondary" target="_blank" rel="noopener" href="'+Store.esc(Store.instagram(data.brand?.igPrimaryUrl))+'">Open Instagram</a>':''):'';
+ checkout.innerHTML=entries.length?'<h2>Continue your order</h2><p class="muted">Digital products with a payment link can be paid for individually. Print sizes and delivery are arranged with the studio.</p>'+products.map(({p})=>'<p>'+Store.esc(p.title)+' · '+(Store.link(p.checkoutUrl)?'<a class="button" data-analytics-checkout target="_blank" rel="noopener noreferrer" href="'+Store.esc(Store.link(p.checkoutUrl))+'">Continue to payment</a>':'<span class="muted">Payment link coming soon</span>')+'</p>').join('')+(prints.length?'<button id="copyOrder">Copy print enquiry</button> <a class="button secondary" target="_blank" rel="noopener" href="'+Store.esc(Store.instagram(data.brand?.igPrimaryUrl))+'">Open Instagram</a>':''):'';
  const copy=document.getElementById('copyOrder');if(copy)copy.onclick=async()=>{const message='Hello, I would like to enquire about these fine-art prints:\n'+prints.map(x=>'- '+x.p.title).join('\n');try{await navigator.clipboard.writeText(message);notice.textContent='Enquiry copied. Open Instagram and paste it into a message to the studio.'}catch(_){notice.textContent='Please message the studio with these print titles: '+prints.map(x=>x.p.title).join(', ')}};
 }
 (async()=>{try{data=await Store.loadData();const photo=new URLSearchParams(location.search).get('photo');if(photo){if(resolve({type:'print',id:photo})){Store.add('print',photo);notice.textContent='Print added to your cart.'}history.replaceState(null,'','cart.html')}render()}catch(_){root.innerHTML='<div class="empty">Your cart could not load. Please refresh to try again.</div>'}})();
-</script></body></html>
+</script><script src="analytics.js"></script></body></html>

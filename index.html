@@ -394,6 +394,7 @@
         <a href="#about" class="hover:text-primary transition-colors">About</a>
         <a href="#instagram" class="text-accent hover:underline">Instagram Journal</a>
         <a id="storiesFooterLink" href="#stories" class="hidden hover:text-primary transition-colors">Stories</a>
+        <a href="privacy.html" class="hover:text-primary transition-colors">Privacy &amp; Analytics</a>
         <a id="footerIgPrimary" href="https://www.instagram.com/rajeshsriramphotography" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">@rajeshsriramphotography</a>
         <a id="footerIgSecondary" href="https://www.instagram.com/visualstorybyrajesh" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors">@visualstorybyrajesh</a>
       </div>
@@ -640,6 +641,8 @@
     }
 
     function setPortfolioCategory(cat) {
+      const categoryIndex = (state.site.categories || []).indexOf(cat);
+      if (categoryIndex >= 0) window.StudioAnalytics?.track("collection", String(categoryIndex));
       state.portfolioCategory = cat;
       renderPortfolio();
     }
@@ -783,6 +786,7 @@
       const items = getLightboxItems(); if (!items.length) return;
       state.lightboxIndex = (index + items.length) % items.length;
       const p = items[state.lightboxIndex];
+      if (p?.id) window.StudioAnalytics?.track("photo", String(p.id));
       document.getElementById('lightboxImg').src = p.image;
       document.getElementById('lightboxTitle').textContent = p.title;
       const st = document.getElementById('lightboxStory');
@@ -835,5 +839,5 @@
 
     window.addEventListener('DOMContentLoaded', () => { bindEvents(); loadFromSharedDB(); loadLikes(); });
   </script>
-</body>
+<script src="analytics.js"></script></body>
 </html>

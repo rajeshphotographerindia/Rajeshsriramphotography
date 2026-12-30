@@ -43,7 +43,7 @@ if (!studio_admin_logged_in()) {
 <body>
 <header class="top">
   <div class="top-inner"><div class="brand"><div class="eyebrow">Private Studio</div><h1>RAJESH SRIRAM</h1></div><div class="top-actions"><a class="button" href="../index.html" target="_blank" rel="noopener">View homepage</a><button class="button primary" id="saveAllBtn" type="button">Save changes</button><form method="post"><button class="button" name="studio_logout" value="1">Lock panel</button></form></div></div>
-  <nav class="nav"><button class="active" data-panel="photos">Photos &amp; Collections</button><button data-panel="hero">Hero Banner</button><button data-panel="content">Site Content</button><button data-panel="instagram">Instagram &amp; Likes</button><button data-panel="shop">Presets &amp; Actions</button><button data-panel="stories">Stories &amp; Articles</button></nav>
+  <nav class="nav"><button class="active" data-panel="photos">Photos &amp; Collections</button><button data-panel="hero">Hero Banner</button><button data-panel="content">Site Content</button><button data-panel="instagram">Instagram &amp; Likes</button><button data-panel="shop">Presets &amp; Actions</button><button data-panel="stories">Stories &amp; Articles</button><a class="button" href="analytics.php">Website Analytics</a></nav>
 </header>
 <main>
   <section class="panel active" id="panel-photos">
