@@ -36,7 +36,17 @@ if (function_exists('curl_init')) {
 }
 $data = $raw !== false ? json_decode($raw, true) : null;
 if (!is_array($data)) feed_result(false, [], 'instagram_connection_unavailable');
-if (isset($data['error'])) feed_result(false, [], 'instagram_request_rejected');
+if (isset($data['error'])) {
+    $error = $data['error'];
+    echo json_encode([
+        'connected' => false,
+        'posts' => [],
+        'status' => 'instagram_request_rejected',
+        'instagram_code' => isset($error['code']) ? (int)$error['code'] : null,
+        'instagram_subcode' => isset($error['error_subcode']) ? (int)$error['error_subcode'] : null
+    ]);
+    exit;
+}
 if (!isset($data['data']) || !is_array($data['data'])) feed_result(false, [], 'instagram_response_unavailable');
 $posts = [];
 foreach ($data['data'] as $post) {
