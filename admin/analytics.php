@@ -69,7 +69,16 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
   <label for="previewVisitor">Active visitor</label>
   <select id="previewVisitor" disabled style="margin:8px;padding:8px;background:#222;color:#eee;border:1px solid #555;border-radius:6px"></select>
   <p id="visitorPreviewStatus" class="muted">No active visitor selected.</p>
-  <iframe id="visitorPreviewFrame" title="Live website page preview" tabindex="-1" hidden style="width:100%;height:440px;border:1px solid #514431;border-radius:9px;background:#101010;pointer-events:none"></iframe>
+  <div id="visitorPreviewPanel">
+   <div class="preview-controls"><span>Live preview</span><button type="button" id="visitorPreviewExpand" aria-pressed="false">Expand to full view</button></div>
+   <iframe id="visitorPreviewFrame" title="Live website page preview" tabindex="-1" hidden style="width:100%;height:440px;border:1px solid #514431;border-radius:9px;background:#101010;pointer-events:none"></iframe>
+  </div>
+  <style>
+   .preview-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;color:#d7c5aa}
+   #visitorPreviewPanel.is-expanded{position:fixed;inset:0;z-index:9999;background:#101010;padding:14px;display:flex;flex-direction:column}
+   #visitorPreviewPanel.is-expanded iframe{flex:1;min-height:0;height:auto!important;border-radius:4px}
+   body.preview-expanded{overflow:hidden}
+  </style>
  </details>
  <p class="muted">Refreshes every 4 seconds. Active tabs are approximate and expire after 25 seconds without an update. Recent activity covers the last 10 minutes.</p>
 </section>
@@ -88,4 +97,4 @@ $sources = ['direct'=>'Direct / unknown','instagram'=>'Instagram','search'=>'Sea
 <div class="card"><h2>Sections reached</h2><?php report_rows($totals['section'] ?? [], $sections); ?></div>
 <div class="card"><h2>Visitor actions</h2><?php report_rows($totals['action'] ?? [], $actions); ?></div>
 </section><p class="muted">Counts are approximate. Visits use a browser-tab marker. Visible time uses pages that report their duration. Payment link clicks do not confirm a purchase. This report does not identify individual visitors.</p>
-</main><script src="visitor-preview.js?v=1"></script><script src="live-dashboard.js?v=5"></script></body></html>
+</main><script src="visitor-preview.js?v=2"></script><script src="live-dashboard.js?v=5"></script></body></html>

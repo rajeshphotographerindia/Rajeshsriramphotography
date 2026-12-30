@@ -1,10 +1,21 @@
 (()=>{
  const select=document.getElementById('previewVisitor'),frame=document.getElementById('visitorPreviewFrame'),status=document.getElementById('visitorPreviewStatus');
  if(!select||!frame)return;
+ const panel=document.getElementById('visitorPreviewPanel'),expand=document.getElementById('visitorPreviewExpand');
+ function setExpanded(open){
+  panel.classList.toggle('is-expanded',open);
+  document.body.classList.toggle('preview-expanded',open);
+  expand.textContent=open?'Exit full view':'Expand to full view';
+  expand.setAttribute('aria-pressed',String(open));
+ }
+ expand.addEventListener('click',()=>setExpanded(!panel.classList.contains('is-expanded')));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-expanded')){setExpanded(false);expand.focus()}});
  let visitors=[],selected='',loaded=false;
  const pages={portfolio:'Portfolio website',cart:'Cart',presets:'Presets & Actions'};
  function display(){
   const visitor=visitors.find(v=>v.tab===selected);
+  expand.disabled=!visitor||visitor.page!=='portfolio';
+  if(expand.disabled)setExpanded(false);
   if(!visitor){frame.hidden=true;status.textContent='No active visitor selected.';return}
   if(visitor.page!=='portfolio'){
    frame.hidden=true;status.textContent=(pages[visitor.page]||'Website')+' is open. Private cart contents are not shared.';return;
