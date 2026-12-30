@@ -21,7 +21,13 @@ if ($cache && is_file($cache) && time() - filemtime($cache) < 900) {
     $saved = json_decode((string)file_get_contents($cache), true);
     if (is_array($saved) && isset($saved['posts'])) feed_result(true, $saved['posts'], 'connected');
 }
-$url = 'https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink&limit=6';
+$account = getenv('INSTAGRAM_ACCOUNT_ID') ?: '';
+if (!$account && $dir !== false && is_file($dir . '/instagram-account-id.txt')) {
+    $account = trim((string)@file_get_contents($dir . '/instagram-account-id.txt'));
+}
+if ($account && !preg_match('/^[0-9]+$/', $account)) feed_result(false, [], 'instagram_account_id_invalid');
+$host = $account ? 'https://graph.facebook.com/v27.0/' . $account . '/media' : 'https://graph.instagram.com/me/media';
+$url = $host . '?fields=id,caption,media_type,media_url,thumbnail_url,permalink&limit=6';
 $raw = false;
 $http = 0;
 if (function_exists('curl_init')) {
