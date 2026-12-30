@@ -318,6 +318,7 @@
       </div>
     </div>
 
+    <p id="igFeedHint" class="text-xs text-accent mb-4 text-center">Select a photo to view on Instagram ↗</p>
     <div id="instagramGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8 reveal-on-scroll"></div>
     <p id="igSecondaryWrap" class="text-center text-xs sm:text-sm text-muted">
       Also documenting travel essays at
@@ -498,6 +499,7 @@
         if (!response.ok) return;
         const feed = await response.json();
         if (feed.connected && Array.isArray(feed.posts) && feed.posts.length) {
+          document.getElementById('igFeedHint').textContent = 'Latest Instagram posts · Select a photo to view on Instagram ↗';
           state.site.instagram = feed.posts;
           renderInstagram();
         }
@@ -647,8 +649,12 @@
         const fx = t.focalX != null ? Number(t.focalX) : 50;
         const fy = t.focalY != null ? Number(t.focalY) : 50;
         const tz = t.zoom != null ? Number(t.zoom) : 1;
-        return `<a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="group relative aspect-[4/5] rounded-sm overflow-hidden bg-card border border-subtle block">
+        return `<a href="${escapeHtml(t.url)}" aria-label="View Instagram post: ${escapeHtml(t.caption)}" target="_blank" rel="noopener noreferrer" class="group relative aspect-[4/5] rounded-sm overflow-hidden bg-card border border-subtle block">
           <img src="${escapeHtml(t.image)}" style="object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;--thumb-zoom:${tz};" onerror="this.src='https://placehold.co/600x750/181818/C8A97E?text=Instagram'" alt="${escapeHtml(t.caption)}" class="w-full h-full object-cover" loading="lazy" />
+          <span aria-hidden="true" class="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-white shadow-sm">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" stroke-linecap="round" stroke-width="3"/></svg>
+            <span class="text-[10px]">↗</span>
+          </span>
         </a>`;
       }).join('');
     }
