@@ -138,16 +138,24 @@
   </style>
  <style>
   .ig-strip[hidden]{display:none}
-  .ig-strip{border-bottom:1px solid var(--border-color,#343434);padding:12px 20px;background:#171717;color:#f5f3ed}
-  .ig-strip-inner{max-width:1280px;margin:auto;display:flex;align-items:center;gap:20px}
-  .ig-strip-label{flex:none;display:flex;align-items:center;gap:9px;color:#c8a97e;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
-  .ig-strip-label svg{width:20px;height:20px}
-  .ig-strip-posts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;flex:1;min-width:0;padding:2px}
-  .ig-strip-post{position:relative;flex:0 0 62px;height:62px;border:1px solid #6b5941;border-radius:7px;overflow:hidden}
-  .ig-strip-post img{width:100%;height:100%;object-fit:cover;display:block}
-  .ig-strip-post:focus-visible,.ig-strip-label:focus-visible,.ig-strip-more:focus-visible{outline:2px solid #c8a97e;outline-offset:2px}
-  .ig-strip-more{flex:none;color:#c8a97e;text-decoration:none;font-size:12px}
-  @media(max-width:640px){.ig-strip{padding:10px 14px}.ig-strip-inner{gap:10px}.ig-strip-label span{display:none}.ig-strip-post{flex-basis:52px;height:52px}.ig-strip-more{font-size:11px}}
+  .ig-strip{border-block:1px solid #514431;background:#1a1917;color:#f3efe7;padding:15px 22px}
+  .ig-strip-inner{max-width:1280px;margin:auto;display:flex;align-items:center;gap:16px}
+  .ig-strip-label{flex:none;display:flex;align-items:center;gap:8px;color:#e1bc80;text-decoration:none;border:1px solid #826944;border-radius:5px;padding:9px 10px;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+  .ig-strip-label svg{width:19px;height:19px}
+  .ig-strip-post{display:flex;align-items:center;gap:13px;min-width:0;flex:1;color:inherit;text-decoration:none}
+  .ig-strip-post img{width:80px;height:60px;object-fit:cover;border-radius:5px;flex:none}
+  .ig-strip-caption{font:500 clamp(15px,1.5vw,21px) Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ig-strip-enter{animation:ig-caption-enter .55s ease both}
+  @keyframes ig-caption-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+  .ig-strip-controls{display:flex;align-items:center;gap:7px;flex:none}
+  .ig-strip-controls button{width:30px;height:30px;border:1px solid #514b40;border-radius:50%;color:#e1bc80;background:transparent;cursor:pointer}
+  .ig-strip-dots{display:flex;gap:4px;margin-right:4px}
+  .ig-strip-dots i{width:5px;height:5px;border-radius:50%;background:#62594c}
+  .ig-strip-dots i.active{background:#e1bc80}
+  .ig-strip-more{flex:none;color:#e1bc80;text-decoration:none;font-size:12px}
+  .ig-strip a:focus-visible,.ig-strip button:focus-visible{outline:2px solid #e1bc80;outline-offset:3px}
+  @media(max-width:640px){.ig-strip{padding:10px 14px}.ig-strip-inner{gap:9px;flex-wrap:wrap}.ig-strip-label{font-size:9px;padding:6px}.ig-strip-post{flex-basis:100%;order:2}.ig-strip-post img{width:58px;height:44px}.ig-strip-controls{margin-left:auto}.ig-strip-dots{display:none}}
+  @media(prefers-reduced-motion:reduce){.ig-strip-enter{animation:none}}
 </style>
 </head>
 <body class="antialiased selection:bg-[#C8A97E]/30">
@@ -223,13 +231,21 @@
     </div>
   </div>
 
-  <section id="instagramStrip" class="ig-strip" aria-label="Latest Instagram posts" hidden>
+  <section id="instagramStrip" class="ig-strip" aria-label="Latest Instagram updates" hidden>
     <div class="ig-strip-inner">
-      <a href="#instagram" class="ig-strip-label" aria-label="Instagram Journal">
+      <a href="#instagram" class="ig-strip-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" stroke-linecap="round" stroke-width="3"/></svg>
         <span>Latest on Instagram</span>
       </a>
-      <div id="instagramStripPosts" class="ig-strip-posts"></div>
+      <a id="instagramStripPost" class="ig-strip-post" target="_blank" rel="noopener noreferrer">
+        <img id="instagramStripImage" alt="">
+        <span id="instagramStripCaption" class="ig-strip-caption"></span>
+      </a>
+      <div class="ig-strip-controls">
+        <span id="instagramStripDots" class="ig-strip-dots" aria-hidden="true"></span>
+        <button id="instagramStripPause" type="button" aria-label="Pause caption rotation">Ⅱ</button>
+        <button id="instagramStripNext" type="button" aria-label="Next Instagram post">›</button>
+      </div>
       <a href="#instagram" class="ig-strip-more">Journal &rarr;</a>
     </div>
   </section>
@@ -514,13 +530,52 @@
       refreshInstagramFeed();
     }
 
+    let stripPosts = [], stripIndex = 0, stripTimer, stripPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stripHovered = false, stripFocused = false, stripReady = false;
+    function scheduleInstagramStrip() {
+      clearTimeout(stripTimer);
+      if (stripPosts.length > 1 && !stripPaused && !stripHovered && !stripFocused && !document.hidden) {
+        stripTimer = setTimeout(() => { stripIndex = (stripIndex + 1) % stripPosts.length; showInstagramStripPost(); scheduleInstagramStrip(); }, 6000);
+      }
+    }
+    function showInstagramStripPost() {
+      const post = stripPosts[stripIndex];
+      if (!post) return;
+      const link = document.getElementById('instagramStripPost');
+      const caption = document.getElementById('instagramStripCaption');
+      link.href = getInstagramHref(post.url);
+      link.setAttribute('aria-label', 'View Instagram post: ' + (post.caption || 'Latest post'));
+      document.getElementById('instagramStripImage').src = post.image;
+      caption.textContent = String(post.caption || 'View the latest Instagram post').replace(/\s+/g, ' ').trim();
+      caption.classList.remove('ig-strip-enter');
+      void caption.offsetWidth;
+      caption.classList.add('ig-strip-enter');
+      document.getElementById('instagramStripDots').innerHTML = stripPosts.map((_, i) => '<i class="' + (i === stripIndex ? 'active' : '') + '"></i>').join('');
+      const pause = document.getElementById('instagramStripPause');
+      pause.textContent = stripPaused ? '▶' : 'Ⅱ';
+      pause.setAttribute('aria-label', stripPaused ? 'Play caption rotation' : 'Pause caption rotation');
+    }
     function renderInstagramStrip(posts) {
       const strip = document.getElementById('instagramStrip');
-      const list = document.getElementById('instagramStripPosts');
-      list.innerHTML = posts.map((post, index) => `<a class="ig-strip-post" href="${escapeHtml(getInstagramHref(post.url))}" target="_blank" rel="noopener noreferrer" aria-label="View Instagram post ${index + 1}">
-        <img src="${escapeHtml(post.image)}" alt="" loading="lazy">
-      </a>`).join('');
-      strip.hidden = !posts.length;
+      const oldUrl = stripPosts[stripIndex]?.url;
+      stripPosts = posts.filter(p => p && p.image && p.url);
+      stripIndex = Math.max(0, stripPosts.findIndex(p => p.url === oldUrl));
+      strip.hidden = !stripPosts.length;
+      if (!stripPosts.length) { clearTimeout(stripTimer); return; }
+      if (!stripReady) {
+        stripReady = true;
+        strip.addEventListener('mouseenter', () => { stripHovered = true; scheduleInstagramStrip(); });
+        strip.addEventListener('mouseleave', () => { stripHovered = false; scheduleInstagramStrip(); });
+        strip.addEventListener('focusin', () => { stripFocused = true; scheduleInstagramStrip(); });
+        strip.addEventListener('focusout', e => { if (!strip.contains(e.relatedTarget)) { stripFocused = false; scheduleInstagramStrip(); } });
+        document.addEventListener('visibilitychange', scheduleInstagramStrip);
+        document.getElementById('instagramStripPause').onclick = () => { stripPaused = !stripPaused; showInstagramStripPost(); scheduleInstagramStrip(); };
+        document.getElementById('instagramStripNext').onclick = () => { stripIndex = (stripIndex + 1) % stripPosts.length; showInstagramStripPost(); scheduleInstagramStrip(); };
+      }
+      document.getElementById('instagramStripPause').hidden = stripPosts.length < 2;
+      document.getElementById('instagramStripNext').hidden = stripPosts.length < 2;
+      showInstagramStripPost();
+      scheduleInstagramStrip();
     }
     async function refreshInstagramFeed() {
       try {
