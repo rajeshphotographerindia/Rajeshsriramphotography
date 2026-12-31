@@ -1,0 +1,9 @@
+.photo-share{color:#f3eee7;font:14px/1.5 system-ui,sans-serif}
+.photo-share summary{cursor:pointer;display:inline-block;border:1px solid #79664e;border-radius:999px;padding:7px 16px;color:#f3eee7}
+.photo-share summary::-webkit-details-marker{display:none}
+.photo-share[open] summary{background:#342b20}
+.photo-share .share-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.photo-share .share-options a,.photo-share button{font:inherit;color:#eee1cf;background:#24211d;border:1px solid #61523e;border-radius:8px;padding:6px 10px;text-decoration:none;cursor:pointer}
+.photo-share [hidden]{display:none!important}
+.photo-share input{max-width:100%;background:#222;color:white;padding:6px}
+.photo-share [role=status]{font-size:12px;color:#c8a97e}
