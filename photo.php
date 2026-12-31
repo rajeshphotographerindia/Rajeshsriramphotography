@@ -29,9 +29,9 @@ $e = 'studio_search_escape';
 <meta property="og:description" content="<?= $e($summary) ?>"><meta property="og:url" content="<?= $e($url) ?>">
 <?php if ($image): ?><meta property="og:image" content="<?= $e($image) ?>"><?php endif; ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
-<link rel="stylesheet" href="/photo-share.css?v=2"><script src="/photo-share.js?v=4" defer></script><style>body{margin:0;background:#111;color:#f3eee7;font:16px/1.6 system-ui,sans-serif}a{color:#d3b48a}header,main{max-width:1100px;margin:auto;padding:24px}header{border-bottom:1px solid #333}main img{width:100%;max-height:75vh;object-fit:contain;background:#090909}h1{font:normal clamp(2rem,5vw,4rem) Georgia,serif;margin-bottom:8px}.meta{color:#c5a77d}p{max-width:75ch}</style>
+<link rel="stylesheet" href="/photo-share.css?v=2"><script src="/photo-share.js?v=5" defer></script><style>body{margin:0;background:#111;color:#f3eee7;font:16px/1.6 system-ui,sans-serif}a{color:#d3b48a}header,main{max-width:1100px;margin:auto;padding:24px}header{border-bottom:1px solid #333}main img{width:100%;max-height:75vh;object-fit:contain;background:#090909}h1{font:normal clamp(2rem,5vw,4rem) Georgia,serif;margin-bottom:8px}.meta{color:#c5a77d}p{max-width:75ch}</style>
 </head><body><header><a href="/">Rajesh Sriram Photography</a> · <a href="/#portfolio">Portfolio</a></header>
 <main><div class="meta"><?= $e($category) ?><?= $location ? ' · ' . $e($location) : '' ?></div>
 <h1><?= $e($title) ?></h1>
 <?php if ($image): ?><img src="<?= $e($image) ?>" alt="<?= $e($title . ($location ? ' — ' . $location : '')) ?>"><?php endif; ?>
-<p><?= $e($summary) ?></p><details class="photo-share" data-photo-share data-share-url="<?= $e($url) ?>" data-share-title="<?= $e($title) ?>"></details><p><a href="/#portfolio">Explore more photographs</a></p></main></body></html>
+<p><?= $e($summary) ?></p><details class="photo-share" data-photo-share data-share-url="<?= $e($url) ?>" data-share-title="<?= $e($title) ?>" data-share-image="<?= $e($image) ?>"></details><p><a href="/#portfolio">Explore more photographs</a></p></main></body></html>

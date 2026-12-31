@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="photo-share.css?v=2" />
-  <script src="photo-share.js?v=4" defer></script>
+  <script src="photo-share.js?v=5" defer></script>
   <script src="awards-content.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rajesh Sriram Photography — Fine-Art Prints &amp; Portfolio</title>
@@ -809,7 +809,7 @@
       const items = getLightboxItems(); if (!items.length) return;
       state.lightboxIndex = (index + items.length) % items.length;
       const p = items[state.lightboxIndex];
-      window.StudioPhotoShare?.set(document.getElementById('lightboxShare'), new URL('photo.php?id=' + encodeURIComponent(p.id), location.href).href, p.title);
+      window.StudioPhotoShare?.set(document.getElementById('lightboxShare'), new URL('photo.php?id=' + encodeURIComponent(p.id), location.href).href, p.title, p.image);
       window.StudioAnalytics?.setPhoto(p?.id);
       if (p?.id) window.StudioAnalytics?.track("photo", String(p.id));
       document.getElementById('lightboxImg').src = p.image;
