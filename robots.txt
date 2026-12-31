@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 Allow: /api/photo.php
-Sitemap: https://rajeshsriramphotography.com/sitemap.php
+Sitemap: https://rajeshsriramphotography.com/sitemap.xml
