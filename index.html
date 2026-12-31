@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <script src="awards-content.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rajesh Sriram Photography — Fine-Art Prints &amp; Portfolio</title>
   <meta name="description" content="Fine-art archival prints, visual stories, and street &amp; landscape photography from Chennai and South India by Rajesh Sriram." />
@@ -380,6 +381,10 @@
           <h2 id="aboutHeadingEl" class="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-primary leading-tight">12+ Years Chasing Quiet Light Across South India.</h2>
           <p id="aboutBio1El" class="text-muted leading-relaxed text-base">I’m Rajesh Sriram, a Chennai-based photographer drawn to the stillness between moments—whether it is early morning mist rolling over the Western Ghats, colonial archways glowing in Madras dusk, or timeless geometry carved in stone.</p>
           <p id="aboutBio2El" class="text-muted leading-relaxed text-base">Every print in this collection is personally color-calibrated and inspected before it leaves the studio—built to live on your wall, not just a phone screen.</p>
+          <div id="aboutRecognition" class="border-t border-subtle pt-5">
+            <h3 class="font-serif text-2xl text-primary">Awards &amp; recognition</h3>
+            <ul id="aboutRecognitionList" class="mt-3 space-y-3 text-sm text-muted leading-relaxed"></ul>
+          </div>
           <div id="aboutStatsEl" class="pt-4 flex flex-wrap gap-8 border-t border-subtle"></div>
         </div>
       </div>
@@ -695,6 +700,14 @@
       document.getElementById('aboutHeadingEl').textContent = about.heading;
       document.getElementById('aboutBio1El').textContent = about.bio1;
       document.getElementById('aboutBio2El').textContent = about.bio2;
+      const recognition = String(about.recognition ?? window.STUDIO_DEFAULT_RECOGNITION ?? '').split('\n').map(s => s.trim()).filter(Boolean);
+      document.getElementById('aboutRecognition').hidden = !recognition.length;
+      const recognitionList = document.getElementById('aboutRecognitionList');
+      recognitionList.replaceChildren(...recognition.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      }));
       document.getElementById('aboutStatsEl').innerHTML = `
         <div><div class="font-serif text-2xl text-primary">${escapeHtml(about.stat1Value)}</div><div class="text-xs uppercase tracking-widest text-muted mt-1">${escapeHtml(about.stat1Label)}</div></div>
         <div><div class="font-serif text-2xl text-primary">${escapeHtml(about.stat2Value)}</div><div class="text-xs uppercase tracking-widest text-muted mt-1">${escapeHtml(about.stat2Label)}</div></div>
