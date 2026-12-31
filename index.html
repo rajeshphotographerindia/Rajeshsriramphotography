@@ -8,6 +8,12 @@
   <meta property="og:title" content="Rajesh Sriram Photography — Fine-Art Prints &amp; Portfolio" />
   <meta property="og:description" content="Light, Heritage &amp; Stillness. Museum-grade archival prints &amp; visual stories from Chennai &amp; South India." />
   <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://rajeshsriramphotography.com/" />
+  <meta property="og:url" content="https://rajeshsriramphotography.com/" />
+  <meta property="og:site_name" content="Rajesh Sriram Photography" />
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Rajesh Sriram Photography","url":"https://rajeshsriramphotography.com/","author":{"@type":"Person","name":"Rajesh Sriram","url":"https://rajeshsriramphotography.com/#about"}}
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230F0F0F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23C8A97E'%3ERS%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -722,7 +728,7 @@
           </div>
           <figcaption class="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 p-4 sm:p-5 bg-gradient-to-t from-black/85 via-black/40 to-transparent sm:absolute sm:inset-0 flex flex-col justify-end pointer-events-none">
             <span class="text-[10px] uppercase tracking-[0.22em] text-[#C8A97E]">${escapeHtml(p.category)}</span>
-            <h3 class="font-serif text-base sm:text-lg text-white mt-0.5">${escapeHtml(p.title)}</h3>
+            <h3 class="font-serif text-base sm:text-lg text-white mt-0.5"><a class="pointer-events-auto" data-photo-page href="photo.php?id=${encodeURIComponent(p.id)}">${escapeHtml(p.title)}</a></h3>
             <p class="text-[11px] text-white/75 mt-0.5">${escapeHtml(p.location)}</p>
           </figcaption>
         </figure>`;
@@ -730,6 +736,7 @@
       grid.querySelectorAll('[data-like-id]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); togglePhotoLike(b.dataset.likeId); }));
       grid.querySelectorAll('[data-ig-stop]').forEach((l) => l.addEventListener('click', (e) => e.stopPropagation()));
       grid.querySelectorAll('[data-portfolio-idx]').forEach((f) => f.addEventListener('click', () => openLightbox(Number(f.dataset.portfolioIdx))));
+      grid.querySelectorAll('[data-photo-page]').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
     }
 
     function renderInstagram() {
