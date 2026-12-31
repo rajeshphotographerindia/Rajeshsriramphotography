@@ -7,3 +7,12 @@
 .photo-share [hidden]{display:none!important}
 .photo-share input{max-width:100%;background:#222;color:white;padding:6px}
 .photo-share [role=status]{font-size:12px;color:#c8a97e}
+@media(max-width:767px){
+ #lightboxModal .lightbox-content{display:block;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain}
+ #lightboxModal .lightbox-details{display:block;overflow:visible;padding:16px}
+ #lightboxModal #lightboxImg{max-height:42dvh}
+ #lightboxModal .photo-share{margin:12px 0}
+ #lightboxModal .photo-share summary{padding:9px 16px}
+ #lightboxModal .photo-share .share-options{display:flex;gap:8px;padding:8px 0}
+ #lightboxModal .photo-share .share-options a,#lightboxModal .photo-share button{padding:9px 12px}
+}
